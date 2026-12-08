@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071225">
+  <meta name="description" content="Ata AI 8 — پلتفرم ارکستراسیون چندایجنتی برای همکاری هشت نقش تخصصی هوش مصنوعی.">
+  <title>Ata AI 8 — Multi-Agent Intelligence</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d1b;
+      --bg-deep: #050a14;
+      --surface: rgba(15, 26, 47, .78);
+      --surface-solid: #101b31;
+      --surface-soft: rgba(21, 36, 63, .72);
+      --surface-raised: rgba(24, 40, 70, .86);
+      --line: rgba(151, 180, 222, .15);
+      --line-strong: rgba(151, 180, 222, .28);
+      --ink: #f4f8ff;
+      --muted: #93a4bf;
+      --muted-2: #6e809e;
+      --cyan: #79f5e5;
+      --cyan-deep: #1fc6bb;
+      --purple: #aa9bff;
+      --orange: #ffbf79;
+      --green: #62dcaa;
+      --red: #ff8298;
+      --blue: #73a9ff;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .27);
+      --shadow-soft: 0 12px 34px rgba(0, 0, 0, .18);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --sidebar: 252px;
+      --transition: 180ms ease;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #edf2f9;
+      --bg-deep: #e5ecf6;
+      --surface: rgba(255, 255, 255, .78);
+      --surface-solid: #fff;
+      --surface-soft: rgba(246, 249, 254, .9);
+      --surface-raised: #fff;
+      --line: rgba(40, 70, 113, .14);
+      --line-strong: rgba(40, 70, 113, .25);
+      --ink: #11223b;
+      --muted: #61728c;
+      --muted-2: #8392a8;
+      --cyan: #087f78;
+      --cyan-deep: #16a69b;
+      --purple: #654fe0;
+      --orange: #b76a18;
+      --green: #137b52;
+      --red: #c33c5d;
+      --blue: #3169c6;
+      --shadow: 0 24px 70px rgba(35, 61, 100, .12);
+      --shadow-soft: 0 12px 34px rgba(35, 61, 100, .09);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-height: 100%; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 55% 40% at 86% -2%, rgba(56, 115, 255, .20), transparent 70%),
+        radial-gradient(ellipse 52% 45% at -4% 38%, rgba(14, 203, 195, .13), transparent 70%),
+        radial-gradient(ellipse 45% 36% at 72% 100%, rgba(143, 105, 255, .10), transparent 70%),
+        linear-gradient(145deg, var(--bg-deep), var(--bg));
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body { font-family: Vazirmatn, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .25;
+      background-image: linear-gradient(rgba(150, 185, 230, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(150, 185, 230, .035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    svg.icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 100vh;
+      padding: 25px 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      border-inline-end: 1px solid var(--line);
+      background: linear-gradient(175deg, rgba(8, 18, 39, .94), rgba(8, 16, 31, .78));
+      backdrop-filter: blur(24px) saturate(1.2);
+      -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    }
+    html[data-theme="light"] .sidebar { background: linear-gradient(175deg, rgba(243, 248, 255, .94), rgba(232, 240, 250, .88)); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+    .brand-mark { width: 43px; height: 43px; padding: 8px; border: 1px solid rgba(121, 245, 229, .38); border-radius: 14px; background: linear-gradient(145deg, rgba(121,245,229,.24), rgba(107,100,255,.26)); box-shadow: 0 10px 25px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.25); }
+    .brand-copy { min-width: 0; }
+    .brand-copy strong { display: block; font-size: 1.05rem; letter-spacing: -.04em; line-height: 1.2; white-space: nowrap; }
+    .brand-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: .61rem; letter-spacing: .12em; line-height: 1.2; white-space: nowrap; }
+    .workspace-switcher { width: 100%; display: flex; align-items: center; gap: 9px; padding: 10px 11px; color: var(--ink); text-align: start; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.035); transition: border var(--transition), background var(--transition); }
+    .workspace-switcher:hover { border-color: var(--line-strong); background: rgba(121,245,229,.06); }
+    .workspace-switcher .workspace-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--cyan); background: rgba(121,245,229,.11); }
+    .workspace-switcher .workspace-icon .icon { width: 15px; height: 15px; }
+    .workspace-switcher .switch-copy { flex: 1; min-width: 0; }
+    .workspace-switcher strong { display: block; font-size: .78rem; }
+    .workspace-switcher small { display: block; margin-top: 1px; color: var(--muted-2); font-size: .65rem; }
+    .section-label { margin: 3px 12px 7px; color: var(--muted-2); font-size: .63rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-group { display: grid; gap: 3px; }
+    .nav-item { width: 100%; display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 9px 12px; color: var(--muted); text-align: start; border: 1px solid transparent; border-radius: 12px; background: transparent; transition: color var(--transition), background var(--transition), border var(--transition), transform var(--transition); }
+    .nav-item:hover { color: var(--ink); border-color: var(--line); background: rgba(255,255,255,.035); transform: translateX(-2px); }
+    html[dir="ltr"] .nav-item:hover { transform: translateX(2px); }
+    .nav-item.active { color: var(--cyan); border-color: rgba(121,245,229,.18); background: linear-gradient(90deg, rgba(121,245,229,.13), rgba(121,245,229,.025)); box-shadow: inset 3px 0 var(--cyan); }
+    html[dir="ltr"] .nav-item.active { box-shadow: inset -3px 0 var(--cyan); }
+    .nav-item .icon { width: 18px; height: 18px; }
+    .nav-item span { flex: 1; font-size: .82rem; font-weight: 650; }
+    .nav-item .nav-badge { display: grid; place-items: center; min-width: 22px; height: 20px; padding: 0 5px; color: var(--cyan); font-size: .63rem; border-radius: 99px; background: rgba(121,245,229,.12); }
+    .sidebar-spacer { flex: 1; }
+    .system-card { padding: 14px; border: 1px solid rgba(121,245,229,.14); border-radius: 16px; background: linear-gradient(145deg, rgba(121,245,229,.10), rgba(77, 87, 199, .08)); }
+    .system-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .system-card strong { font-size: .77rem; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(98,220,170,.11), 0 0 15px var(--green); }
+    .system-card p { margin: 8px 0 0; color: var(--muted); font-size: .7rem; line-height: 1.6; }
+    .sidebar-user { display: flex; align-items: center; gap: 9px; padding: 9px 8px 0; border-top: 1px solid var(--line); }
+    .avatar { display: grid; place-items: center; flex: 0 0 auto; width: 34px; height: 34px; color: #061324; font-weight: 900; font-size: .83rem; border-radius: 11px; background: linear-gradient(145deg, var(--cyan), var(--purple)); }
+    .sidebar-user div { min-width: 0; }
+    .sidebar-user strong { display: block; font-size: .72rem; }
+    .sidebar-user span { display: block; margin-top: 1px; color: var(--muted-2); font-size: .64rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .main-shell { min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 30; min-height: 76px; display: flex; align-items: center; gap: 18px; padding: 14px clamp(20px, 3vw, 44px); border-bottom: 1px solid var(--line); background: rgba(7, 13, 27, .66); backdrop-filter: blur(25px) saturate(1.35); -webkit-backdrop-filter: blur(25px) saturate(1.35); }
+    html[data-theme="light"] .topbar { background: rgba(237, 242, 249, .74); }
+    .mobile-menu { display: none; place-items: center; width: 40px; height: 40px; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: .77rem; }
+    .breadcrumb .icon { width: 14px; height: 14px; color: var(--muted-2); }
+    .breadcrumb strong { overflow: hidden; color: var(--ink); font-size: .81rem; white-space: nowrap; text-overflow: ellipsis; }
+    .topbar-spacer { flex: 1; }
+    .api-status { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; color: var(--green); font-size: .68rem; font-weight: 750; border: 1px solid rgba(98,220,170,.18); border-radius: 99px; background: rgba(98,220,170,.075); white-space: nowrap; }
+    .api-status.preview { color: var(--orange); border-color: rgba(255,191,121,.22); background: rgba(255,191,121,.08); }
+    .api-status .live-dot { width: 6px; height: 6px; box-shadow: 0 0 0 3px rgba(98,220,170,.11); }
+    .top-icon-btn { display: grid; place-items: center; width: 36px; height: 36px; color: var(--muted); border: 1px solid transparent; border-radius: 11px; background: transparent; transition: color var(--transition), border var(--transition), background var(--transition); }
+    .top-icon-btn:hover { color: var(--ink); border-color: var(--line); background: var(--surface); }
+    .top-icon-btn .icon { width: 17px; height: 17px; }
+    .language-toggle { width: auto; min-width: 36px; padding: 0 9px; color: var(--muted); font-size: .68rem; font-weight: 800; }
+    .top-avatar { width: 36px; height: 36px; border-radius: 12px; }
+    .main-content { width: min(1500px, 100%); margin: 0 auto; padding: 34px clamp(20px, 3vw, 44px) 96px; }
+    .view { display: none; animation: rise .28s ease both; }
+    .view.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--cyan); font-size: .69rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-size: clamp(1.8rem, 3vw, 2.65rem); line-height: 1.18; letter-spacing: -.055em; }
+    h2 { margin-bottom: 4px; font-size: 1.15rem; line-height: 1.35; letter-spacing: -.025em; }
+    h3 { margin-bottom: 4px; font-size: .9rem; line-height: 1.35; }
+    p { color: var(--muted); }
+    .subtitle { max-width: 680px; margin-bottom: 0; color: var(--muted); font-size: .88rem; line-height: 1.8; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .page-heading-copy { min-width: 0; }
+    .page-heading-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .section-head > div:first-child { min-width: 0; }
+    .section-head p { margin: 3px 0 0; font-size: .72rem; }
+    .section-link { display: inline-flex; align-items: center; gap: 5px; color: var(--cyan); font-size: .72rem; font-weight: 750; border: 0; background: transparent; white-space: nowrap; }
+    .section-link:hover { color: var(--ink); }
+    .section-link .icon { width: 14px; height: 14px; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); }
+    .panel.pad { padding: 20px; }
+    .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .panel-header h2 { margin: 0; }
+    .panel-header p { margin: 4px 0 0; font-size: .72rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 41px; padding: 9px 15px; color: #061525; font-size: .75rem; font-weight: 800; border: 1px solid transparent; border-radius: 11px; background: var(--cyan); box-shadow: 0 8px 20px rgba(35, 215, 199, .13); transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border var(--transition); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(35, 215, 199, .22); }
+    .btn .icon { width: 16px; height: 16px; }
+    .btn.secondary { color: var(--ink); border-color: var(--line-strong); background: var(--surface-raised); box-shadow: none; }
+    .btn.secondary:hover { border-color: rgba(121,245,229,.35); background: rgba(121,245,229,.08); }
+    .btn.ghost { color: var(--muted); border-color: var(--line); background: transparent; box-shadow: none; }
+    .btn.ghost:hover { color: var(--ink); background: var(--surface-soft); }
+    .btn.small { min-height: 34px; padding: 7px 11px; font-size: .68rem; border-radius: 9px; }
+    .btn.full { width: 100%; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; min-height: 23px; padding: 3px 8px; color: var(--muted); font-size: .63rem; font-weight: 750; border: 1px solid var(--line); border-radius: 99px; background: rgba(255,255,255,.04); white-space: nowrap; }
+    .pill.cyan { color: var(--cyan); border-color: rgba(121,245,229,.18); background: rgba(121,245,229,.08); }
+    .pill.green { color: var(--green); border-color: rgba(98,220,170,.18); background: rgba(98,220,170,.08); }
+    .pill.purple { color: var(--purple); border-color: rgba(170,155,255,.18); background: rgba(170,155,255,.08); }
+    .pill.orange { color: var(--orange); border-color: rgba(255,191,121,.18); background: rgba(255,191,121,.08); }
+    .pill.red { color: var(--red); border-color: rgba(255,130,152,.18); background: rgba(255,130,152,.08); }
+    .muted { color: var(--muted); }
+    .number { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    /* Dashboard */
+    .hero { position: relative; min-height: 294px; overflow: hidden; display: flex; align-items: center; padding: 30px 34px; border: 1px solid rgba(121,245,229,.18); border-radius: var(--radius-xl); background: linear-gradient(118deg, rgba(23, 40, 72, .84), rgba(21, 47, 73, .57) 46%, rgba(59, 42, 114, .52)), radial-gradient(circle at 74% 54%, rgba(121,245,229,.23), transparent 34%); box-shadow: var(--shadow); }
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .6; background: linear-gradient(110deg, transparent 8%, rgba(255,255,255,.035) 45%, transparent 76%); }
+    .hero-copy { position: relative; z-index: 2; max-width: 56%; }
+    .hero-copy h1 { color: #f7ffff; }
+    .hero-copy .subtitle { color: #bdccdf; }
+    .hero-copy .eyebrow { color: var(--cyan); }
+    .hero-actions { display: flex; align-items: center; gap: 9px; margin-top: 20px; flex-wrap: wrap; }
+    .hero-actions .btn.secondary { color: #eaf4ff; border-color: rgba(218,241,255,.18); background: rgba(255,255,255,.07); }
+    .hero-meta { display: flex; align-items: center; gap: 12px; margin-top: 17px; color: #91a8c5; font-size: .66rem; flex-wrap: wrap; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-meta .live-dot { width: 5px; height: 5px; box-shadow: 0 0 0 3px rgba(98,220,170,.10); }
+    .orbit-scene { position: absolute; inset-inline-end: 3%; top: 50%; width: 43%; height: 260px; transform: translateY(-50%); }
+    .orbit-scene::before, .orbit-scene::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 315px; height: 108px; border: 1px solid rgba(121,245,229,.21); border-radius: 50%; transform: translate(-50%, -50%) rotate(-27deg); }
+    .orbit-scene::after { width: 265px; height: 160px; transform: translate(-50%, -50%) rotate(57deg); border-color: rgba(170,155,255,.20); }
+    .supervisor-node { position: absolute; inset: 50% auto auto 50%; z-index: 3; display: grid; place-items: center; width: 94px; height: 94px; transform: translate(-50%, -50%); color: #082026; font-size: .72rem; font-weight: 900; text-align: center; border: 1px solid rgba(234,255,255,.7); border-radius: 28px; background: radial-gradient(circle at 33% 25%, #edfffd, #77f5e5 50%, #1eaaa3); box-shadow: 0 0 0 9px rgba(121,245,229,.08), 0 0 48px rgba(121,245,229,.28), inset 0 2px rgba(255,255,255,.68); }
+    .supervisor-node .icon { display: block; width: 24px; height: 24px; margin-bottom: 3px; }
+    .agent-node { position: absolute; z-index: 4; display: grid; place-items: center; width: 42px; height: 42px; color: var(--ink); font-size: .64rem; font-weight: 850; border: 1px solid rgba(193,217,244,.34); border-radius: 15px; background: rgba(18, 38, 69, .93); box-shadow: 0 8px 18px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.13); }
+    .agent-node .icon { width: 17px; height: 17px; }
+    .agent-node .node-label { position: absolute; top: calc(100% + 5px); color: #a9bad3; font-size: .55rem; font-weight: 650; white-space: nowrap; }
+    .agent-node.cyan { color: var(--cyan); border-color: rgba(121,245,229,.32); }
+    .agent-node.purple { color: var(--purple); border-color: rgba(170,155,255,.30); }
+    .agent-node.orange { color: var(--orange); border-color: rgba(255,191,121,.32); }
+    .agent-node.green { color: var(--green); border-color: rgba(98,220,170,.32); }
+    .node-1 { inset-inline-start: 11%; top: 22%; } .node-2 { inset-inline-start: 38%; top: 4%; } .node-3 { inset-inline-end: 11%; top: 22%; } .node-4 { inset-inline-end: 2%; top: 54%; } .node-5 { inset-inline-end: 21%; bottom: 3%; } .node-6 { inset-inline-start: 22%; bottom: 3%; } .node-7 { inset-inline-start: 2%; top: 54%; } .node-8 { inset-inline-start: 46%; bottom: -3%; }
+    .hero-glow { position: absolute; width: 210px; height: 210px; border-radius: 50%; filter: blur(20px); background: rgba(92, 90, 255, .14); inset-inline-end: 18%; top: 10%; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-top: 16px; }
+    .metric-card { min-width: 0; padding: 16px 17px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-soft); }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .67rem; }
+    .metric-icon { display: grid; place-items: center; width: 31px; height: 31px; color: var(--cyan); border-radius: 10px; background: rgba(121,245,229,.09); }
+    .metric-icon .icon { width: 16px; height: 16px; }
+    .metric-value { margin: 12px 0 2px; font-size: 1.42rem; font-weight: 850; letter-spacing: -.05em; line-height: 1.1; }
+    .metric-change { color: var(--green); font-size: .63rem; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(300px, .78fr); gap: 16px; margin-top: 18px; align-items: start; }
+    .monitor-panel { min-width: 0; }
+    .monitor-list { display: grid; gap: 3px; }
+    .agent-row { width: 100%; display: grid; grid-template-columns: minmax(145px, 1.2fr) minmax(100px, .8fr) 80px 86px; align-items: center; gap: 12px; padding: 10px 7px; color: var(--ink); text-align: start; border: 1px solid transparent; border-radius: 11px; background: transparent; transition: background var(--transition), border var(--transition), transform var(--transition); }
+    .agent-row:hover { border-color: var(--line); background: rgba(255,255,255,.035); transform: translateX(-2px); }
+    html[dir="ltr"] .agent-row:hover { transform: translateX(2px); }
+    .agent-identity { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .agent-icon { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; background: var(--agent-tint, rgba(121,245,229,.10)); color: var(--agent-color, var(--cyan)); }
+    .agent-icon .icon { width: 16px; height: 16px; }
+    .agent-identity strong { display: block; overflow: hidden; font-size: .73rem; white-space: nowrap; text-overflow: ellipsis; }
+    .agent-identity small { display: block; margin-top: 1px; overflow: hidden; color: var(--muted-2); font-size: .61rem; white-space: nowrap; text-overflow: ellipsis; }
+    .agent-model { overflow: hidden; color: var(--muted); font-size: .63rem; white-space: nowrap; text-overflow: ellipsis; }
+    .agent-run { color: var(--muted); font-size: .62rem; text-align: end; }
+    .agent-progress { display: flex; align-items: center; gap: 6px; }
+    .progress { height: 5px; flex: 1; min-width: 25px; overflow: hidden; border-radius: 99px; background: rgba(148,171,208,.13); }
+    .progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan-deep), var(--cyan)); transition: width 300ms ease; }
+    .progress-label { color: var(--muted-2); font-size: .58rem; direction: ltr; }
+    .status-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--muted); font-size: .61rem; white-space: nowrap; }
+    .status-cell .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted-2); }
+    .status-cell.ready .status-dot, .status-cell.completed .status-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(98,220,170,.09); }
+    .status-cell.working .status-dot { background: var(--cyan); box-shadow: 0 0 0 3px rgba(121,245,229,.09), 0 0 12px var(--cyan); animation: pulse 1.5s ease infinite; }
+    .status-cell.review .status-dot { background: var(--orange); box-shadow: 0 0 0 3px rgba(255,191,121,.08); }
+    .status-cell.queued .status-dot { background: var(--purple); }
+    @keyframes pulse { 50% { opacity: .45; } }
+    .council-panel { min-width: 0; }
+    .council-score { display: flex; align-items: center; gap: 15px; padding: 12px; border: 1px solid rgba(121,245,229,.13); border-radius: 14px; background: linear-gradient(140deg, rgba(121,245,229,.09), rgba(121,245,229,.015)); }
+    .score-ring { display: grid; place-items: center; flex: 0 0 auto; width: 68px; height: 68px; border-radius: 50%; background: conic-gradient(var(--cyan) 0 88%, rgba(121,245,229,.10) 88% 100%); }
+    .score-ring::after { content: ""; position: absolute; width: 52px; height: 52px; border-radius: 50%; background: var(--surface-solid); }
+    .score-ring span { position: relative; z-index: 1; font-size: .95rem; font-weight: 850; }
+    .council-score strong { display: block; font-size: .78rem; }
+    .council-score p { margin: 3px 0 0; font-size: .65rem; line-height: 1.5; }
+    .workflow-steps { display: grid; gap: 0; margin-top: 17px; }
+    .workflow-step { position: relative; display: flex; align-items: flex-start; gap: 10px; padding-bottom: 16px; }
+    .workflow-step:last-child { padding-bottom: 0; }
+    .workflow-step:not(:last-child)::before { content: ""; position: absolute; top: 25px; inset-inline-start: 10px; width: 1px; height: calc(100% - 17px); background: var(--line-strong); }
+    .workflow-step.done:not(:last-child)::before { background: rgba(98,220,170,.32); }
+    .step-dot { position: relative; z-index: 1; display: grid; place-items: center; flex: 0 0 auto; width: 21px; height: 21px; color: var(--muted-2); border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface-solid); }
+    .workflow-step.done .step-dot { color: var(--green); border-color: rgba(98,220,170,.35); background: rgba(98,220,170,.10); }
+    .workflow-step.current .step-dot { color: var(--cyan); border-color: rgba(121,245,229,.45); background: rgba(121,245,229,.10); box-shadow: 0 0 0 4px rgba(121,245,229,.06); }
+    .step-dot .icon { width: 11px; height: 11px; }
+    .step-copy { min-width: 0; padding-top: 1px; }
+    .step-copy strong { display: block; font-size: .69rem; }
+    .step-copy small { display: block; margin-top: 2px; color: var(--muted-2); font-size: .6rem; }
+    .recent-panel { grid-column: 1 / -1; }
+    .recent-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .recent-item { min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); transition: border var(--transition), transform var(--transition), background var(--transition); }
+    .recent-item:hover { border-color: rgba(121,245,229,.25); background: rgba(121,245,229,.04); transform: translateY(-2px); }
+    .recent-item .recent-icon { display: grid; place-items: center; flex: 0 0 auto; width: 29px; height: 29px; color: var(--purple); border-radius: 9px; background: rgba(170,155,255,.10); }
+    .recent-item strong { display: block; overflow: hidden; font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-item p { overflow: hidden; margin: 4px 0 7px; font-size: .62rem; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-item small { color: var(--muted-2); font-size: .59rem; }
+
+    /* Shared workspace controls */
+    .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.035); }
+    .segmented button { min-height: 31px; padding: 5px 10px; color: var(--muted); font-size: .67rem; font-weight: 750; border: 0; border-radius: 8px; background: transparent; }
+    .segmented button.active { color: var(--cyan); background: rgba(121,245,229,.11); }
+    .select-field, .text-field { width: 100%; min-height: 42px; padding: 9px 12px; color: var(--ink); border: 1px solid var(--line); border-radius: 11px; outline: 0; background: var(--surface-soft); }
+    .select-field:focus, .text-field:focus, textarea:focus { border-color: rgba(121,245,229,.45); box-shadow: 0 0 0 3px rgba(121,245,229,.08); }
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 17px; }
+    .toolbar-spacer { flex: 1; }
+
+    /* Chat */
+    .chat-layout { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 16px; align-items: start; }
+    .chat-main { min-width: 0; display: flex; flex-direction: column; min-height: 660px; }
+    .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+    .chat-header-copy { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-orb { display: grid; place-items: center; width: 38px; height: 38px; color: var(--cyan); border: 1px solid rgba(121,245,229,.22); border-radius: 13px; background: rgba(121,245,229,.10); }
+    .chat-header h2 { margin: 0; font-size: .86rem; }
+    .chat-header p { margin: 2px 0 0; font-size: .64rem; }
+    .chat-messages { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 22px 20px; overflow: auto; }
+    .message { display: flex; gap: 10px; max-width: 88%; }
+    .message.user { align-self: flex-start; flex-direction: row-reverse; }
+    html[dir="ltr"] .message.user { align-self: flex-end; }
+    .message-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 29px; height: 29px; color: var(--cyan); border: 1px solid rgba(121,245,229,.19); border-radius: 10px; background: rgba(121,245,229,.09); }
+    .message.user .message-avatar { color: var(--purple); border-color: rgba(170,155,255,.18); background: rgba(170,155,255,.09); }
+    .message-body { min-width: 0; }
+    .message-meta { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; color: var(--muted-2); font-size: .61rem; }
+    .message.user .message-meta { justify-content: flex-end; }
+    .message-bubble { padding: 12px 14px; color: var(--ink); font-size: .77rem; line-height: 1.8; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-soft); }
+    .message.user .message-bubble { border-color: rgba(170,155,255,.18); background: rgba(170,155,255,.09); }
+    .message-bubble p { margin: 0 0 9px; font-size: inherit; color: inherit; }
+    .message-bubble p:last-child { margin-bottom: 0; }
+    .message-bubble ul { margin: 6px 0 0; padding-inline-start: 19px; color: var(--muted); }
+    .message-bubble li { margin: 3px 0; }
+    .message-tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .composer { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+    .composer-box { display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 15px; background: rgba(255,255,255,.035); }
+    .composer textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 8px 9px; color: var(--ink); resize: vertical; border: 0; outline: 0; background: transparent; font-size: .76rem; }
+    .composer textarea::placeholder { color: var(--muted-2); }
+    .composer-btn { display: grid; place-items: center; flex: 0 0 auto; width: 37px; height: 37px; color: #061525; border: 0; border-radius: 11px; background: var(--cyan); }
+    .composer-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 2px 0; color: var(--muted-2); font-size: .6rem; }
+    .composer-tools span { display: inline-flex; align-items: center; gap: 4px; }
+    .chat-sidebar { display: grid; gap: 14px; }
+    .agent-select-panel { padding: 17px; }
+    .agent-select-list { display: grid; gap: 5px; margin-top: 11px; }
+    .agent-select { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px; color: var(--muted); text-align: start; border: 1px solid transparent; border-radius: 10px; background: transparent; }
+    .agent-select:hover { color: var(--ink); background: rgba(255,255,255,.035); }
+    .agent-select.selected { color: var(--ink); border-color: rgba(121,245,229,.18); background: rgba(121,245,229,.08); }
+    .agent-select .select-mark { display: grid; place-items: center; width: 17px; height: 17px; margin-inline-start: auto; color: transparent; border: 1px solid var(--line-strong); border-radius: 5px; }
+    .agent-select.selected .select-mark { color: #071827; border-color: var(--cyan); background: var(--cyan); }
+    .agent-select .icon { width: 15px; height: 15px; color: var(--agent-color, var(--cyan)); }
+    .agent-select span:not(.select-mark) { flex: 1; font-size: .68rem; }
+    .run-card { padding: 17px; }
+    .run-card h3 { margin-bottom: 5px; }
+    .run-card p { margin-bottom: 13px; font-size: .67rem; line-height: 1.6; }
+    .cost-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; color: var(--muted); font-size: .64rem; }
+    .cost-row strong { color: var(--ink); font-size: .72rem; }
+
+    /* Workspace */
+    .workspace-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(285px, .75fr); gap: 16px; align-items: start; }
+    .pipeline-panel { min-width: 0; }
+    .pipeline { display: grid; grid-template-columns: repeat(4, minmax(145px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 3px; }
+    .pipeline-column { min-width: 145px; padding: 10px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.025); }
+    .pipeline-column-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; color: var(--muted); font-size: .62rem; font-weight: 800; }
+    .pipeline-column-head span:last-child { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 6px; background: rgba(255,255,255,.06); }
+    .pipeline-card { display: flex; align-items: center; gap: 8px; min-height: 58px; margin-top: 7px; padding: 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+    .pipeline-card .agent-icon { width: 27px; height: 27px; border-radius: 8px; }
+    .pipeline-card .agent-icon .icon { width: 14px; height: 14px; }
+    .pipeline-card-copy { min-width: 0; }
+    .pipeline-card strong { display: block; overflow: hidden; font-size: .65rem; white-space: nowrap; text-overflow: ellipsis; }
+    .pipeline-card small { display: block; margin-top: 2px; color: var(--muted-2); font-size: .57rem; }
+    .pipeline-card .status-dot { width: 5px; height: 5px; margin-inline-start: auto; border-radius: 50%; background: var(--muted-2); }
+    .pipeline-card.working { border-color: rgba(121,245,229,.35); box-shadow: 0 0 0 2px rgba(121,245,229,.05); }
+    .pipeline-card.working .status-dot { background: var(--cyan); box-shadow: 0 0 9px var(--cyan); }
+    .pipeline-card.completed .status-dot { background: var(--green); }
+    .pipeline-card.review { border-color: rgba(255,191,121,.28); }
+    .pipeline-card.review .status-dot { background: var(--orange); }
+    .pipeline-card.queued .status-dot { background: var(--purple); }
+    .workspace-main-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .run-progress-copy { min-width: 0; flex: 1; }
+    .run-progress-copy strong { display: block; font-size: .7rem; }
+    .run-progress-copy small { display: block; margin-top: 2px; color: var(--muted-2); font-size: .61rem; }
+    .run-progress-bar { height: 5px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: rgba(148,171,208,.13); }
+    .run-progress-bar span { display: block; width: 37%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--cyan)); transition: width 400ms ease; }
+    .event-panel { padding: 19px; }
+    .event-log { display: grid; gap: 0; max-height: 360px; overflow: auto; }
+    .event { display: grid; grid-template-columns: 48px 12px minmax(0,1fr); gap: 7px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .event:last-child { border-bottom: 0; }
+    .event time { color: var(--muted-2); font-size: .59rem; direction: ltr; }
+    .event-marker { display: grid; place-items: center; width: 12px; height: 12px; margin-top: 3px; color: var(--cyan); }
+    .event-marker .icon { width: 11px; height: 11px; }
+    .event strong { display: block; font-size: .64rem; }
+    .event p { margin: 2px 0 0; font-size: .59rem; line-height: 1.45; }
+
+    /* Compare */
+    .compare-summary { display: grid; grid-template-columns: 1.1fr repeat(3, .7fr); gap: 10px; margin-bottom: 16px; }
+    .compare-summary .summary-card { padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .summary-card strong { display: block; margin-top: 8px; font-size: 1.15rem; letter-spacing: -.04em; }
+    .summary-card p { margin: 2px 0 0; font-size: .61rem; }
+    .compare-layout { display: grid; grid-template-columns: 214px minmax(0,1fr); gap: 15px; }
+    .compare-agents { padding: 13px; }
+    .compare-agent { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 7px; color: var(--muted); text-align: start; border: 1px solid transparent; border-radius: 10px; background: transparent; }
+    .compare-agent:hover { color: var(--ink); background: rgba(255,255,255,.035); }
+    .compare-agent.active { color: var(--ink); border-color: rgba(121,245,229,.2); background: rgba(121,245,229,.08); }
+    .compare-agent .agent-icon { width: 27px; height: 27px; border-radius: 8px; }
+    .compare-agent span { flex: 1; font-size: .67rem; }
+    .compare-agent small { color: var(--muted-2); font-size: .59rem; }
+    .response-panel { min-width: 0; padding: 22px; }
+    .response-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .response-author { display: flex; align-items: center; gap: 10px; }
+    .response-author .agent-icon { width: 37px; height: 37px; border-radius: 12px; }
+    .response-author strong { display: block; font-size: .8rem; }
+    .response-author small { display: block; margin-top: 2px; color: var(--muted-2); font-size: .61rem; }
+    .score-badge { text-align: end; }
+    .score-badge strong { display: block; color: var(--green); font-size: 1.15rem; }
+    .score-badge small { display: block; color: var(--muted-2); font-size: .58rem; }
+    .response-body { padding: 18px 0; color: var(--muted); font-size: .77rem; line-height: 1.9; }
+    .response-body h3 { color: var(--ink); font-size: .85rem; }
+    .response-body p { margin: 0 0 12px; font-size: inherit; }
+    .response-body ul { margin: 0 0 12px; padding-inline-start: 20px; }
+    .response-body li { margin: 4px 0; }
+    .response-footer { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+
+    /* Model center, memory, projects, analytics, settings */
+    .provider-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .provider-card { position: relative; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); transition: transform var(--transition), border var(--transition), box-shadow var(--transition); }
+    .provider-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--shadow-soft); }
+    .provider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .provider-logo { display: grid; place-items: center; width: 37px; height: 37px; color: var(--cyan); font-size: .74rem; font-weight: 900; border: 1px solid var(--line-strong); border-radius: 12px; background: rgba(121,245,229,.08); }
+    .provider-card:nth-child(2) .provider-logo { color: var(--purple); background: rgba(170,155,255,.08); }
+    .provider-card:nth-child(3) .provider-logo { color: var(--orange); background: rgba(255,191,121,.08); }
+    .provider-card:nth-child(4) .provider-logo { color: var(--blue); background: rgba(115,169,255,.08); }
+    .provider-card strong { display: block; margin-top: 15px; font-size: .82rem; }
+    .provider-card p { min-height: 35px; margin: 3px 0 14px; font-size: .63rem; line-height: 1.55; }
+    .provider-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted-2); font-size: .6rem; }
+    .provider-card .connect-btn { color: var(--cyan); border: 0; background: transparent; font-size: .64rem; font-weight: 800; }
+    .provider-card .connect-btn:hover { color: var(--ink); }
+    .model-routing { margin-top: 18px; }
+    .routing-table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 12px 10px; text-align: start; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted-2); font-size: .62rem; font-weight: 750; }
+    td { color: var(--muted); font-size: .67rem; }
+    td strong { color: var(--ink); font-size: .69rem; }
+    .memory-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
+    .memory-list { display: grid; gap: 8px; }
+    .memory-item { display: flex; align-items: flex-start; gap: 11px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .memory-item .memory-icon { display: grid; place-items: center; flex: 0 0 auto; width: 31px; height: 31px; color: var(--purple); border-radius: 10px; background: rgba(170,155,255,.09); }
+    .memory-item strong { display: block; font-size: .7rem; }
+    .memory-item p { margin: 4px 0 0; font-size: .64rem; line-height: 1.55; }
+    .memory-item small { display: block; margin-top: 7px; color: var(--muted-2); font-size: .59rem; }
+    .memory-side { display: grid; gap: 13px; }
+    .storage-card { padding: 17px; }
+    .storage-bar { height: 9px; margin: 14px 0 8px; overflow: hidden; border-radius: 99px; background: rgba(148,171,208,.13); }
+    .storage-bar span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--cyan)); }
+    .storage-caption { display: flex; justify-content: space-between; color: var(--muted-2); font-size: .61rem; }
+    .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .project-card { position: relative; min-height: 166px; padding: 17px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); transition: transform var(--transition), border var(--transition); }
+    .project-card:hover { transform: translateY(-3px); border-color: rgba(121,245,229,.3); }
+    .project-card .project-icon { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 13px; color: var(--cyan); border-radius: 11px; background: rgba(121,245,229,.10); }
+    .project-card:nth-child(2) .project-icon { color: var(--purple); background: rgba(170,155,255,.10); }
+    .project-card:nth-child(3) .project-icon { color: var(--orange); background: rgba(255,191,121,.10); }
+    .project-card strong { display: block; font-size: .78rem; }
+    .project-card p { min-height: 36px; margin: 4px 0 15px; font-size: .63rem; line-height: 1.55; }
+    .project-footer { display: flex; align-items: center; justify-content: space-between; color: var(--muted-2); font-size: .6rem; }
+    .project-people { display: flex; direction: ltr; }
+    .mini-person { display: grid; place-items: center; width: 21px; height: 21px; margin-inline-start: -5px; color: #071421; font-size: .52rem; font-weight: 900; border: 2px solid var(--surface-solid); border-radius: 50%; background: var(--cyan); }
+    .mini-person:nth-child(2) { background: var(--purple); }.mini-person:nth-child(3) { background: var(--orange); }
+    .analytics-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(270px, .75fr); gap: 16px; align-items: start; }
+    .chart-panel { padding: 20px; }
+    .chart-legend { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .62rem; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }.legend-dot.purple { background: var(--purple); }
+    .chart { position: relative; height: 255px; display: flex; align-items: flex-end; gap: 9px; padding: 24px 10px 24px; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); margin-top: 15px; }
+    .chart-grid-lines { position: absolute; inset: 20px 10px 25px; display: grid; grid-template-rows: repeat(4, 1fr); pointer-events: none; }
+    .chart-grid-lines span { border-top: 1px dashed var(--line); }
+    .chart-col { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; flex: 1; height: 100%; }
+    .chart-bar { width: 8px; height: var(--h); border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--cyan), rgba(31,198,187,.24)); }
+    .chart-bar.purple { background: linear-gradient(180deg, var(--purple), rgba(170,155,255,.22)); }
+    .chart-col small { position: absolute; bottom: -20px; color: var(--muted-2); font-size: .57rem; }
+    .analytics-side { display: grid; gap: 13px; }
+    .insight-card { padding: 17px; }
+    .insight-value { margin: 9px 0 3px; font-size: 1.55rem; font-weight: 850; letter-spacing: -.05em; }
+    .insight-card p { margin: 0; font-size: .63rem; }
+    .settings-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(275px, .72fr); gap: 16px; align-items: start; }
+    .settings-panel { padding: 20px; }
+    .settings-section { padding: 0 0 17px; margin-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .settings-section:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+    .settings-section h3 { margin-bottom: 3px; font-size: .77rem; }
+    .settings-section > p { margin: 0 0 12px; font-size: .64rem; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; }
+    .setting-row + .setting-row { border-top: 1px solid var(--line); }
+    .setting-copy { min-width: 0; }
+    .setting-copy strong { display: block; font-size: .69rem; }.setting-copy small { display: block; margin-top: 2px; color: var(--muted-2); font-size: .6rem; }
+    .switch { position: relative; display: inline-flex; flex: 0 0 auto; width: 42px; height: 24px; padding: 0; border: 1px solid var(--line-strong); border-radius: 99px; background: rgba(148,171,208,.18); transition: background var(--transition), border var(--transition); }
+    .switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #bdc9da; box-shadow: 0 2px 6px rgba(0,0,0,.23); transition: transform var(--transition), background var(--transition); }
+    .switch.on { border-color: rgba(121,245,229,.35); background: rgba(121,245,229,.22); }.switch.on::after { background: var(--cyan); transform: translateX(-18px); }.switch.on:dir(ltr)::after { transform: translateX(18px); }
+    .theme-options { display: flex; gap: 8px; flex-wrap: wrap; }
+    .theme-option { width: 54px; height: 34px; padding: 0; border: 2px solid transparent; border-radius: 10px; background: linear-gradient(135deg, #0d172b, #263d66); }.theme-option:nth-child(2) { background: linear-gradient(135deg, #f2f6ff, #b7d5ff); }.theme-option.active { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(121,245,229,.11); }
+    .connection-card { position: relative; overflow: hidden; padding: 20px; border: 1px solid rgba(121,245,229,.20); border-radius: 20px; background: linear-gradient(145deg, rgba(19,52,74,.72), rgba(29,31,75,.68)); }
+    .connection-card::after { content: ""; position: absolute; width: 190px; height: 190px; border: 1px solid rgba(121,245,229,.15); border-radius: 50%; inset-inline-end: -70px; bottom: -90px; box-shadow: 0 0 0 30px rgba(121,245,229,.035), 0 0 0 60px rgba(121,245,229,.025); }
+    .connection-card > * { position: relative; z-index: 1; }
+    .connection-card .connection-icon { display: grid; place-items: center; width: 39px; height: 39px; color: var(--cyan); border-radius: 12px; background: rgba(121,245,229,.11); }
+    .connection-card h2 { margin-top: 16px; color: #f7ffff; font-size: .93rem; }.connection-card p { margin: 5px 0 17px; color: #b5c9dd; font-size: .68rem; line-height: 1.65; }
+    .connection-card .btn.secondary { color: #ecfbff; border-color: rgba(218,241,255,.20); background: rgba(255,255,255,.08); }
+
+    /* Modal / toast */
+    dialog { width: min(560px, calc(100vw - 28px)); padding: 0; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 22px; background: var(--surface-solid); box-shadow: 0 30px 100px rgba(0,0,0,.45); }
+    dialog::backdrop { background: rgba(3, 8, 18, .72); backdrop-filter: blur(7px); }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 21px 22px 16px; border-bottom: 1px solid var(--line); }
+    .modal-header h2 { margin: 0; }.modal-header p { margin: 4px 0 0; font-size: .66rem; }
+    .modal-body { padding: 20px 22px; }.field-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: .68rem; font-weight: 750; }.field-group { margin-bottom: 16px; }
+    .mode-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }.mode-card { display: block; min-height: 82px; padding: 12px; color: var(--muted); text-align: start; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft); }.mode-card.active { color: var(--ink); border-color: rgba(121,245,229,.38); background: rgba(121,245,229,.08); }.mode-card strong { display: block; font-size: .72rem; }.mode-card small { display: block; margin-top: 5px; color: var(--muted-2); font-size: .61rem; line-height: 1.45; }.mode-card.active small { color: var(--muted); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 22px 20px; }
+    .close-modal { display: grid; place-items: center; width: 30px; height: 30px; color: var(--muted); border: 1px solid var(--line); border-radius: 9px; background: transparent; }.close-modal:hover { color: var(--ink); background: var(--surface-soft); }
+    .toast { position: fixed; z-index: 100; inset-inline-start: 50%; bottom: 25px; max-width: min(440px, calc(100vw - 30px)); padding: 11px 15px; color: #061525; font-size: .72rem; font-weight: 800; border-radius: 11px; background: var(--cyan); box-shadow: var(--shadow); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    html[dir="rtl"] .toast { transform: translate(50%, 20px); }
+    html[dir="rtl"] .toast.show { transform: translate(50%, 0); }
+
+    @media (max-width: 1180px) {
+      :root { --sidebar: 224px; }
+      .hero-copy { max-width: 61%; }
+      .orbit-scene { width: 41%; transform: translateY(-50%) scale(.9); transform-origin: center; }
+      .dashboard-grid, .workspace-layout, .analytics-grid, .settings-layout { grid-template-columns: minmax(0, 1fr) 290px; }
+      .provider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .agent-row { grid-template-columns: minmax(135px, 1.15fr) minmax(90px, .8fr) 74px 80px; }
+    }
+    @media (max-width: 940px) {
+      :root { --sidebar: 72px; }
+      .sidebar { padding: 18px 10px; align-items: center; }
+      .brand { padding: 0; }.brand-copy, .workspace-switcher .switch-copy, .workspace-switcher > .icon, .section-label, .nav-item span, .nav-item .nav-badge, .system-card, .sidebar-user div { display: none; }
+      .brand-mark { width: 42px; height: 42px; }.workspace-switcher { justify-content: center; padding: 8px; }.workspace-switcher .workspace-icon { width: 32px; height: 32px; }
+      .nav-group { width: 100%; }.nav-item { justify-content: center; padding: 11px 7px; }.nav-item.active { box-shadow: inset 0 -3px var(--cyan); }.sidebar-user { padding-inline: 0; border-top: 0; }.sidebar-user .avatar { width: 34px; height: 34px; }
+      html[dir="ltr"] .nav-item.active { box-shadow: inset 0 -3px var(--cyan); }
+      .topbar { padding-inline: 20px; }
+      .api-status { display: none; }
+      .hero-copy { max-width: 65%; }.orbit-scene { width: 39%; transform: translateY(-50%) scale(.78); }
+      .dashboard-grid, .workspace-layout, .analytics-grid, .settings-layout, .memory-layout { grid-template-columns: 1fr; }
+      .council-panel, .event-panel, .analytics-side, .memory-side { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; }.council-panel .panel-header { grid-column: 1 / -1; margin-bottom: 0; }.workflow-steps { margin-top: 0; }.connection-card { min-height: 100%; }
+      .recent-list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .chat-layout { grid-template-columns: minmax(0,1fr) 230px; }
+      .compare-layout { grid-template-columns: 180px minmax(0,1fr); }
+    }
+    @media (max-width: 720px) {
+      :root { --sidebar: 0px; }
+      .app-shell { display: block; }.sidebar { position: fixed; inset: 0 auto 0 0; width: 254px; height: 100vh; padding: 23px 15px; align-items: stretch; transform: translateX(-105%); transition: transform 220ms ease; box-shadow: 18px 0 50px rgba(0,0,0,.32); }.sidebar.open { transform: translateX(0); }.sidebar .brand { padding: 0 8px; }.sidebar .brand-copy, .sidebar .workspace-switcher .switch-copy, .sidebar .workspace-switcher > .icon, .sidebar .section-label, .sidebar .nav-item span, .sidebar .nav-item .nav-badge, .sidebar .system-card, .sidebar .sidebar-user div { display: block; }.sidebar .workspace-switcher { justify-content: flex-start; padding: 10px 11px; }.sidebar .workspace-switcher .workspace-icon { width: 30px; height: 30px; }.sidebar .nav-item { justify-content: flex-start; padding: 9px 12px; }.sidebar .nav-item.active, html[dir="ltr"] .sidebar .nav-item.active { box-shadow: inset 3px 0 var(--cyan); }.sidebar .sidebar-user { padding-top: 9px; border-top: 1px solid var(--line); }.sidebar-scrim { display: none; position: fixed; z-index: 35; inset: 0; background: rgba(0,0,0,.52); }.sidebar-scrim.show { display: block; }
+      .topbar { min-height: 66px; padding: 12px 15px; }.mobile-menu { display: grid; }.main-content { padding: 25px 15px 85px; }
+      h1 { font-size: 1.8rem; }.page-heading { align-items: flex-start; flex-direction: column; }.page-heading-actions { width: 100%; }.page-heading-actions .btn { flex: 1; }.hero { min-height: 463px; align-items: flex-start; padding: 24px 20px; }.hero-copy { max-width: 100%; }.orbit-scene { inset-inline: 0; top: auto; bottom: -8px; width: 100%; height: 225px; transform: scale(.82); }.hero-copy .subtitle { max-width: 100%; }.hero-meta { margin-top: 13px; }.metrics-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }.metric-card { padding: 13px; }.metric-value { font-size: 1.25rem; }.dashboard-grid { margin-top: 15px; }.recent-list, .provider-grid, .project-grid, .compare-summary { grid-template-columns: repeat(2, minmax(0,1fr)); }.recent-panel { grid-column: auto; }.recent-item:last-child { display: none; }.agent-row { grid-template-columns: minmax(145px, 1fr) 78px 78px; gap: 8px; }.agent-model { display: none; }.agent-run { display: none; }.council-panel, .event-panel, .analytics-side, .memory-side { display: grid; grid-template-columns: 1fr; }.chat-layout { grid-template-columns: 1fr; }.chat-sidebar { grid-template-columns: repeat(2, minmax(0,1fr)); }.agent-select-panel { grid-column: 1 / -1; }.chat-main { min-height: 585px; }.compare-layout { grid-template-columns: 1fr; }.compare-agents { display: flex; gap: 4px; overflow-x: auto; padding: 8px; }.compare-agent { min-width: 125px; }.compare-agent small { display: none; }.pipeline { grid-template-columns: repeat(2, minmax(150px, 1fr)); }.workspace-main-footer { align-items: stretch; flex-direction: column; }.workspace-main-footer .btn { width: 100%; }.settings-layout { gap: 13px; }
+    }
+    @media (max-width: 440px) {
+      .topbar { gap: 8px; }.breadcrumb { flex: 1; }.topbar-spacer { display: none; }.top-icon-btn.search-btn { display: none; }.top-avatar { width: 34px; height: 34px; }.main-content { padding-inline: 12px; }.hero { border-radius: 22px; }.hero h1 { font-size: 1.65rem; }.hero-actions .btn { width: 100%; }.hero-meta { gap: 7px; font-size: .59rem; }.orbit-scene { transform: scale(.69); bottom: -19px; }.metrics-grid { gap: 7px; }.metric-top { font-size: .6rem; }.metric-icon { width: 27px; height: 27px; }.metric-value { margin-top: 10px; font-size: 1.1rem; }.agent-row { grid-template-columns: minmax(135px, 1fr) 73px; }.agent-progress { display: none; }.status-cell { justify-content: flex-end; }.panel.pad { padding: 16px; }.panel-header { margin-bottom: 12px; }.recent-list, .provider-grid, .project-grid, .compare-summary, .chat-sidebar { grid-template-columns: 1fr; }.recent-item:last-child { display: flex; }.provider-card p { min-height: 0; }.mode-cards { grid-template-columns: 1fr; }.modal-footer { flex-direction: column-reverse; }.modal-footer .btn { width: 100%; }.chat-header { padding: 14px; }.chat-messages { padding: 17px 13px; }.message { max-width: 96%; }.composer { padding: 11px; }.response-panel { padding: 16px; }.chart { gap: 4px; padding-inline: 2px; }.chart-bar { width: 6px; }.pipeline { gap: 7px; }.pipeline-column { min-width: 0; padding: 8px; }.pipeline-card { padding: 7px; }.pipeline-card strong { font-size: .6rem; }.connection-card { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    /* Ata AI 8 Control Room upgrade — deeper observability, agent roster and command center. */
+    .dashboard-deep-dive { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 16px; margin-top: 16px; }
+    .health-panel, .roster-panel { min-width: 0; }
+    .health-top { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 18px; align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .health-gauge { position: relative; display: grid; place-items: center; width: 142px; height: 142px; margin: auto; border-radius: 50%; background: conic-gradient(var(--cyan) 0 94%, rgba(121,245,229,.10) 94% 100%); box-shadow: 0 0 35px rgba(121,245,229,.10); }
+    .health-gauge::after { content: ""; position: absolute; width: 113px; height: 113px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-solid); box-shadow: inset 0 0 20px rgba(0,0,0,.13); }
+    .health-gauge-content { position: relative; z-index: 1; text-align: center; }
+    .health-gauge-content strong { display: block; font-size: 1.6rem; letter-spacing: -.07em; line-height: 1; }
+    .health-gauge-content span { display: block; margin-top: 5px; color: var(--muted); font-size: .6rem; }
+    .health-copy h3 { margin-bottom: 5px; font-size: .86rem; }
+    .health-copy p { margin-bottom: 12px; font-size: .66rem; line-height: 1.65; }
+    .health-kpis { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .health-kpi { padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.025); }
+    .health-kpi span { display: block; color: var(--muted-2); font-size: .58rem; }
+    .health-kpi strong { display: block; margin-top: 4px; color: var(--ink); font-size: .78rem; }
+    .latency-block { padding-top: 16px; }
+    .latency-block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .latency-block-head strong { font-size: .7rem; }.latency-block-head span { color: var(--muted-2); font-size: .59rem; }
+    .latency-list { display: grid; gap: 9px; }
+    .latency-row { display: grid; grid-template-columns: 90px minmax(0,1fr) 41px; align-items: center; gap: 9px; }
+    .latency-row > span:first-child { color: var(--muted); font-size: .61rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .latency-row > span:last-child { color: var(--muted-2); font-size: .59rem; text-align: end; direction: ltr; }
+    .latency-bar { height: 6px; overflow: hidden; border-radius: 99px; background: rgba(148,171,208,.12); }
+    .latency-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--cyan)); }
+    .roster-panel .panel-header { margin-bottom: 12px; }
+    .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .roster-card { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px; color: var(--ink); text-align: start; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.025); transition: transform var(--transition), border var(--transition), background var(--transition); }
+    button.roster-card { width: 100%; }
+    .roster-card:hover { transform: translateY(-2px); border-color: rgba(121,245,229,.28); background: rgba(121,245,229,.045); }
+    .roster-card .agent-icon { width: 29px; height: 29px; border-radius: 9px; }
+    .roster-card-copy { min-width: 0; flex: 1; }
+    .roster-card-copy strong { display: block; overflow: hidden; font-size: .64rem; white-space: nowrap; text-overflow: ellipsis; }
+    .roster-card-copy small { display: block; margin-top: 2px; overflow: hidden; color: var(--muted-2); font-size: .56rem; white-space: nowrap; text-overflow: ellipsis; }
+    .roster-quality { align-self: flex-start; color: var(--green); font-size: .6rem; font-weight: 800; direction: ltr; }
+    .roster-status { position: absolute; inset-inline-start: 10px; bottom: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--muted-2); }
+    .roster-status.working { background: var(--cyan); box-shadow: 0 0 9px var(--cyan); }.roster-status.review { background: var(--orange); }.roster-status.queued { background: var(--purple); }.roster-status.ready, .roster-status.completed { background: var(--green); }
+    .roster-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .roster-footer span { color: var(--muted-2); font-size: .59rem; }
+    .roster-footer .section-link { padding: 0; }
+    .command-overlay { position: fixed; z-index: 180; inset: 0; display: grid; place-items: start center; padding: min(13vh, 110px) 16px 30px; background: rgba(2, 7, 17, .68); backdrop-filter: blur(11px); -webkit-backdrop-filter: blur(11px); }
+    .command-overlay[hidden] { display: none; }
+    .command-backdrop { position: absolute; inset: 0; }
+    .command-panel { position: relative; width: min(650px, 100%); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 21px; background: var(--surface-solid); box-shadow: 0 35px 120px rgba(0,0,0,.46); }
+    .command-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .command-head .icon { color: var(--cyan); }.command-head input { flex: 1; min-width: 0; color: var(--ink); border: 0; outline: 0; background: transparent; font-size: .82rem; }.command-head input::placeholder { color: var(--muted-2); }
+    .command-escape { padding: 3px 6px; color: var(--muted-2); font-size: .59rem; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.03); }
+    .command-list { max-height: min(390px, 52vh); overflow: auto; padding: 8px; }
+    .command-group-label { padding: 8px 10px 5px; color: var(--muted-2); font-size: .58rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .command-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; color: var(--muted); text-align: start; border: 1px solid transparent; border-radius: 11px; background: transparent; }.command-item:hover, .command-item.active { color: var(--ink); border-color: rgba(121,245,229,.18); background: rgba(121,245,229,.08); }
+    .command-item .command-icon { display: grid; place-items: center; width: 28px; height: 28px; color: var(--cyan); border-radius: 8px; background: rgba(121,245,229,.09); }.command-item-copy { min-width: 0; flex: 1; }.command-item-copy strong { display: block; font-size: .7rem; }.command-item-copy small { display: block; margin-top: 2px; color: var(--muted-2); font-size: .59rem; }.command-key { color: var(--muted-2); font-size: .58rem; direction: ltr; }
+    .command-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 15px; color: var(--muted-2); font-size: .59rem; border-top: 1px solid var(--line); }
+    .command-footer span { display: inline-flex; align-items: center; gap: 5px; }.command-footer kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.03); }
+    .detail-dialog { width: min(530px, calc(100vw - 28px)); }
+    .detail-header { display: flex; align-items: center; gap: 11px; }.detail-header .agent-icon { width: 43px; height: 43px; border-radius: 14px; }.detail-header strong { display: block; font-size: .88rem; }.detail-header small { display: block; margin-top: 3px; color: var(--muted-2); font-size: .62rem; }
+    .detail-status { margin-inline-start: auto; }.detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 18px 0; }.detail-kpi { padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); }.detail-kpi span { display: block; color: var(--muted-2); font-size: .59rem; }.detail-kpi strong { display: block; margin-top: 4px; font-size: .78rem; }.detail-contract { padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(0,0,0,.15); }.detail-contract-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }.detail-contract-head strong { font-size: .67rem; }.detail-contract-head span { color: var(--green); font-size: .59rem; }.detail-contract pre { margin: 0; color: var(--cyan); font: 600 .61rem/1.75 ui-monospace,SFMono-Regular,Menlo,monospace; white-space: pre-wrap; }.detail-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px 20px; border-top: 1px solid var(--line); }
+    .search-btn { width: auto; min-width: 36px; padding-inline: 8px; display: inline-flex; gap: 3px; }
+    .top-shortcut { margin-inline-start: 2px; color: var(--muted-2); font: 600 .55rem ui-monospace, monospace; }
+    @media (max-width: 720px) { .dashboard-deep-dive { grid-template-columns: 1fr; }.health-top { grid-template-columns: 135px minmax(0,1fr); gap: 12px; }.health-gauge { width: 120px; height: 120px; }.health-gauge::after { width: 94px; height: 94px; }.health-gauge-content strong { font-size: 1.35rem; }.roster-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }.command-overlay { padding-top: 72px; }.command-footer { display: none; } }
+    @media (max-width: 440px) { .health-top { grid-template-columns: 1fr; }.health-gauge { width: 130px; height: 130px; }.health-gauge::after { width: 103px; height: 103px; }.health-copy { text-align: center; }.health-kpis { text-align: start; }.latency-row { grid-template-columns: 78px minmax(0,1fr) 38px; }.roster-grid { gap: 6px; }.roster-card { padding: 8px; }.roster-quality { font-size: .56rem; }.detail-grid { grid-template-columns: 1fr; }.detail-actions { flex-direction: column-reverse; }.detail-actions .btn { width: 100%; }.top-shortcut { display: none; } }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.2-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="2.5"/></symbol>
+      <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.6 7.1 6.4 15.8M13.4 7.1l4.2 8.7M7.8 18h8.4"/></symbol>
+      <symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 5h6M4 9h6M4 13h6M4 17h6M14 7h6M14 12h6M14 17h6"/><path d="m12 4 2 2-2 2M12 10l2 2-2 2M12 15l2 2-2 2"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5Z"/><path d="M3 9h18"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3M10 10h4v4h-4z"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 3-4 3 2 5-6"/><path d="M18 7h2v2"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.6 2.6l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.6-2.6l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.6-2.6l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.6 2.6l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7Z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2.3-7.7Z"/><path d="M21 3 10.7 13.3"/></symbol>
+      <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m20 11.5-8.4 8.4a5 5 0 0 1-7.1-7.1l8.8-8.8a3.5 3.5 0 0 1 5 5l-8.9 8.9a2 2 0 0 1-2.8-2.8l8-8"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.2 8.3-8 10-4.8-1.7-8-5-8-10V6Z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 6h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12"/><path d="M17 13h4M17 13a2 2 0 1 0 0 4h4"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0-14.5-4L3 10"/><path d="M3 5v5h5M4 13a8.1 8.1 0 0 0 14.5 4L21 14"/><path d="M21 19v-5h-5"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 8.4A2.4 2.4 0 0 0 6.8 21h10.4a2.4 2.4 0 0 0 2-3.6L14 9V3"/><path d="M8 15h8"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l3.2-.7L19.8 6.7a2.5 2.5 0 0 0-3.5-3.5L3.7 15.8Z"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M4 7h16M5 7l-3 6a3 3 0 0 0 6 0L5 7ZM19 7l-3 6a3 3 0 0 0 6 0l-3-6Z"/></symbol>
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+      <symbol id="i-quality" viewBox="0 0 24 24"><path d="m12 3 2.3 4.7L19.5 8.5l-3.7 3.6.9 5.1-4.7-2.4-4.7 2.4.9-5.1-3.7-3.6 5.2-.8Z"/><path d="m9.5 20 2.5-2 2.5 2"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></symbol>
+      <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4.5A3 3 0 0 0 5 7a3 3 0 0 0 0 5.5A3 3 0 0 0 8 17a3 3 0 0 0 5 2V5a3 3 0 0 0-4-0.5ZM15 4.5A3 3 0 0 1 19 7a3 3 0 0 1 0 5.5A3 3 0 0 1 16 17a3 3 0 0 1-5 2V5a3 3 0 0 1 4-.5Z"/><path d="M6 9h3M15 9h3M6 14h3M15 14h3"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Application navigation">
+      <a class="brand" href="#dashboard" data-view-target="dashboard" aria-label="Ata AI 8 dashboard">
+        <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span>
+        <span class="brand-copy"><strong>Ata AI <em style="font-style:normal;color:var(--cyan)">8</em></strong><span>MULTI-AGENT INTELLIGENCE</span></span>
+      </a>
+
+      <button class="workspace-switcher" type="button" id="workspace-switcher" aria-label="Change workspace">
+        <span class="workspace-icon"><svg class="icon"><use href="#i-grid"/></svg></span>
+        <span class="switch-copy"><strong data-fa="فضای شخصی" data-en="Personal workspace">فضای شخصی</strong><small data-fa="۸ ایجنت فعال" data-en="8 active agents">۸ ایجنت فعال</small></span>
+        <svg class="icon" style="width:14px;height:14px;color:var(--muted-2)"><use href="#i-chevron"/></svg>
+      </button>
+
+      <nav class="nav-group" aria-label="Primary navigation">
+        <div class="section-label" data-fa="نمای کلی" data-en="Overview">نمای کلی</div>
+        <button class="nav-item active" type="button" data-view-target="dashboard"><svg class="icon"><use href="#i-grid"/></svg><span data-fa="داشبورد" data-en="Dashboard">داشبورد</span></button>
+        <button class="nav-item" type="button" data-view-target="chat"><svg class="icon"><use href="#i-chat"/></svg><span data-fa="AI Chat" data-en="AI Chat">AI Chat</span></button>
+        <button class="nav-item" type="button" data-view-target="workspace"><svg class="icon"><use href="#i-network"/></svg><span data-fa="فضای کار ایجنت‌ها" data-en="Agent workspace">فضای کار ایجنت‌ها</span><span class="nav-badge">۲</span></button>
+
+        <div class="section-label" style="margin-top:16px" data-fa="هوش و داده" data-en="Intelligence">هوش و داده</div>
+        <button class="nav-item" type="button" data-view-target="compare"><svg class="icon"><use href="#i-compare"/></svg><span data-fa="مقایسه پاسخ‌ها" data-en="Compare responses">مقایسه پاسخ‌ها</span></button>
+        <button class="nav-item" type="button" data-view-target="models"><svg class="icon"><use href="#i-cpu"/></svg><span data-fa="مرکز مدل‌ها" data-en="Model center">مرکز مدل‌ها</span></button>
+        <button class="nav-item" type="button" data-view-target="memory"><svg class="icon"><use href="#i-database"/></svg><span data-fa="حافظه" data-en="Memory">حافظه</span></button>
+        <button class="nav-item" type="button" data-view-target="projects"><svg class="icon"><use href="#i-folder"/></svg><span data-fa="پروژه‌ها" data-en="Projects">پروژه‌ها</span></button>
+
+        <div class="section-label" style="margin-top:16px" data-fa="سیستم" data-en="System">سیستم</div>
+        <button class="nav-item" type="button" data-view-target="analytics"><svg class="icon"><use href="#i-chart"/></svg><span data-fa="تحلیل‌ها" data-en="Analytics">تحلیل‌ها</span></button>
+        <button class="nav-item" type="button" data-view-target="settings"><svg class="icon"><use href="#i-settings"/></svg><span data-fa="تنظیمات" data-en="Settings">تنظیمات</span></button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="system-card">
+        <div class="system-card-head"><strong data-fa="وضعیت سیستم" data-en="System status">وضعیت سیستم</strong><span class="live-dot" aria-label="Online"></span></div>
+        <p data-fa="درگاه مدل‌ها آماده است. کلیدهای API فقط در Backend نگه‌داری می‌شوند." data-en="Model gateway is ready. API keys stay on the backend.">درگاه مدل‌ها آماده است. کلیدهای API فقط در Backend نگه‌داری می‌شوند.</p>
+      </div>
+      <div class="sidebar-user"><span class="avatar">ع</span><div><strong data-fa="عطا حسین‌پور" data-en="Ata Hosseinpour">عطا حسین‌پور</strong><span data-fa="حساب سازنده · Pro" data-en="Builder account · Pro">حساب سازنده · Pro</span></div><button class="top-icon-btn" type="button" aria-label="More account options"><svg class="icon"><use href="#i-more"/></svg></button></div>
+    </aside>
+
+    <main class="main-shell">
+      <header class="topbar">
+        <button class="mobile-menu" type="button" id="mobile-menu" aria-label="Open navigation"><svg class="icon"><use href="#i-menu"/></svg></button>
+        <div class="breadcrumb"><span data-fa="فضای کاری" data-en="Workspace">فضای کاری</span><svg class="icon"><use href="#i-chevron"/></svg><strong id="crumb-current" data-fa="داشبورد" data-en="Dashboard">داشبورد</strong></div>
+        <div class="topbar-spacer"></div>
+        <div class="api-status preview"><span class="live-dot" style="background:var(--orange);box-shadow:0 0 0 3px rgba(255,191,121,.11)"></span><span data-fa="API Gateway · پیش‌نمایش" data-en="API Gateway · preview">API Gateway · پیش‌نمایش</span></div>
+        <button class="top-icon-btn search-btn" type="button" id="search-btn" aria-label="Open command center" title="Command center · Ctrl K"><svg class="icon"><use href="#i-search"/></svg><span class="top-shortcut">⌘K</span></button>
+        <button class="top-icon-btn" type="button" id="notification-btn" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg></button>
+        <button class="top-icon-btn" type="button" id="theme-toggle" aria-label="Toggle theme"><svg class="icon" id="theme-icon"><use href="#i-sun"/></svg></button>
+        <button class="top-icon-btn language-toggle" type="button" id="language-toggle" aria-label="Switch language">EN</button>
+        <span class="avatar top-avatar" aria-label="User profile">ع</span>
+      </header>
+
+      <div class="main-content">
+        <!-- Dashboard -->
+        <section class="view active" id="view-dashboard" data-view="dashboard" aria-labelledby="dashboard-title">
+          <div class="hero">
+            <div class="hero-glow"></div>
+            <div class="hero-copy">
+              <div class="eyebrow" data-fa="Ata Supervisor · لایه ارکستراسیون" data-en="Ata Supervisor · orchestration layer">Ata Supervisor · لایه ارکستراسیون</div>
+              <h1 id="dashboard-title" data-fa="هشت ذهن. یک خروجی قابل اعتماد." data-en="Eight minds. One trusted output.">هشت ذهن. یک خروجی قابل اعتماد.</h1>
+              <p class="subtitle" data-fa="پژوهش، کدنویسی، تحلیل و نقد در یک فضای کاری واحد؛ با امکان مشاهده، مقایسه و ارزیابی هر تصمیم در مسیر اجرا." data-en="Research, code, analysis and critique in one workspace — with every decision visible, comparable and measurable.">پژوهش، کدنویسی، تحلیل و نقد در یک فضای کاری واحد؛ با امکان مشاهده، مقایسه و ارزیابی هر تصمیم در مسیر اجرا.</p>
+              <div class="hero-actions"><button class="btn" type="button" id="new-council-btn"><svg class="icon"><use href="#i-spark"/></svg><span data-fa="شروع شورای جدید" data-en="Start new council">شروع شورای جدید</span></button><button class="btn secondary" type="button" data-view-target="workspace"><svg class="icon"><use href="#i-play"/></svg><span data-fa="مشاهده گردش‌کار" data-en="View workflow">مشاهده گردش‌کار</span></button></div>
+              <div class="hero-meta"><span><i class="live-dot"></i><span data-fa="۸/۸ ایجنت آماده" data-en="8/8 agents ready">۸/۸ ایجنت آماده</span></span><span><svg class="icon" style="width:13px;height:13px"><use href="#i-shield"/></svg><span data-fa="حریم خصوصی در Backend" data-en="Backend privacy">حریم خصوصی در Backend</span></span><span class="pill orange" data-fa="داده‌های نمونه · Preview" data-en="Sample telemetry · Preview">داده‌های نمونه · Preview</span></div>
+            </div>
+            <div class="orbit-scene" aria-label="Eight agents connected to Ata Supervisor">
+              <div class="supervisor-node"><div><svg class="icon"><use href="#i-brain"/></svg><span>Ata<br>Supervisor</span></div></div>
+              <div class="agent-node cyan node-1"><svg class="icon"><use href="#i-search"/></svg><span class="node-label" data-fa="پژوهش" data-en="Research">پژوهش</span></div>
+              <div class="agent-node purple node-2"><svg class="icon"><use href="#i-code"/></svg><span class="node-label" data-fa="کدنویسی" data-en="Coding">کدنویسی</span></div>
+              <div class="agent-node orange node-3"><svg class="icon"><use href="#i-chart"/></svg><span class="node-label" data-fa="تحلیل" data-en="Analysis">تحلیل</span></div>
+              <div class="agent-node green node-4"><svg class="icon"><use href="#i-pen"/></svg><span class="node-label" data-fa="نویسندگی" data-en="Writing">نویسندگی</span></div>
+              <div class="agent-node cyan node-5"><svg class="icon"><use href="#i-scale"/></svg><span class="node-label" data-fa="نقد" data-en="Critic">نقد</span></div>
+              <div class="agent-node purple node-6"><svg class="icon"><use href="#i-brain"/></svg><span class="node-label" data-fa="استدلال" data-en="Reasoning">استدلال</span></div>
+              <div class="agent-node orange node-7"><svg class="icon"><use href="#i-layout"/></svg><span class="node-label" data-fa="طراحی" data-en="Design">طراحی</span></div>
+              <div class="agent-node green node-8"><svg class="icon"><use href="#i-quality"/></svg><span class="node-label" data-fa="کیفیت" data-en="Quality">کیفیت</span></div>
+            </div>
+          </div>
+
+          <div class="metrics-grid" aria-label="Platform metrics">
+            <div class="metric-card"><div class="metric-top"><span data-fa="ایجنت‌های فعال" data-en="Active agents">ایجنت‌های فعال</span><span class="metric-icon"><svg class="icon"><use href="#i-network"/></svg></span></div><div class="metric-value number">8 / 8</div><span class="metric-change" data-fa="همه آنلاین هستند" data-en="All systems online">همه آنلاین هستند</span></div>
+            <div class="metric-card"><div class="metric-top"><span data-fa="اجرای گردش‌کار" data-en="Workflow runs">اجرای گردش‌کار</span><span class="metric-icon"><svg class="icon"><use href="#i-chart"/></svg></span></div><div class="metric-value number">24,862</div><span class="metric-change" data-fa="↑ ۱۲.۴٪ این ماه" data-en="↑ 12.4% this month">↑ ۱۲.۴٪ این ماه</span></div>
+            <div class="metric-card"><div class="metric-top"><span data-fa="امتیاز کیفیت" data-en="Quality score">امتیاز کیفیت</span><span class="metric-icon"><svg class="icon"><use href="#i-quality"/></svg></span></div><div class="metric-value number">98.4%</div><span class="metric-change" data-fa="↑ ۲.۱٪ نسبت به هفته قبل" data-en="↑ 2.1% vs last week">↑ ۲.۱٪ نسبت به هفته قبل</span></div>
+            <div class="metric-card"><div class="metric-top"><span data-fa="هزینه تخمینی" data-en="Estimated spend">هزینه تخمینی</span><span class="metric-icon"><svg class="icon"><use href="#i-wallet"/></svg></span></div><div class="metric-value number">$12.48</div><span class="metric-change" data-fa="سقف ماهانه: $50" data-en="Monthly limit: $50">سقف ماهانه: $50</span></div>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel pad monitor-panel">
+              <div class="panel-header"><div><h2 data-fa="Live Agent Monitor" data-en="Live Agent Monitor">Live Agent Monitor</h2><p data-fa="وضعیت زنده نقش‌ها، مدل و زمان پاسخ" data-en="Live roles, models and response time">وضعیت زنده نقش‌ها، مدل و زمان پاسخ</p></div><span class="pill cyan"><i class="live-dot" style="width:5px;height:5px;box-shadow:none"></i><span data-fa="زنده" data-en="Live">زنده</span></span></div>
+              <div class="monitor-list" id="agent-monitor"></div>
+            </section>
+            <aside class="council-panel">
+              <section class="panel pad">
+                <div class="panel-header"><div><h2 data-fa="AI Council" data-en="AI Council">AI Council</h2><p data-fa="آخرین ارزیابی تیم" data-en="Latest team evaluation">آخرین ارزیابی تیم</p></div><button class="top-icon-btn" type="button" aria-label="More council options"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                <div class="council-score"><div class="score-ring"><span>88</span></div><div><strong data-fa="گزارش آماده انتشار" data-en="Report ready">گزارش آماده انتشار</strong><p data-fa="اجماع بالا؛ منابع نیازمند بررسی نهایی" data-en="High agreement; sources need final review">اجماع بالا؛ منابع نیازمند بررسی نهایی</p></div></div>
+                <div class="workflow-steps" id="dashboard-workflow-steps"></div>
+              </section>
+              <section class="panel pad"><div class="panel-header"><div><h2 data-fa="بودجه این ماه" data-en="Monthly budget">بودجه این ماه</h2><p data-fa="مصرف API قابل کنترل" data-en="Controlled API spend">مصرف API قابل کنترل</p></div><svg class="icon" style="color:var(--orange)"><use href="#i-wallet"/></svg></div><div class="metric-value number" style="font-size:1.35rem">$12.48 <small style="color:var(--muted);font-size:.65rem;font-weight:500">/ $50.00</small></div><div class="progress" style="margin-top:13px"><span style="width:25%"></span></div><p style="margin:7px 0 0;font-size:.62rem" data-fa="۷۵٪ از سقف هزینه باقی مانده است" data-en="75% of the limit remains">۷۵٪ از سقف هزینه باقی مانده است</p></section>
+            </aside>
+            <section class="panel pad recent-panel"><div class="section-head"><div><h2 data-fa="گفتگوهای اخیر" data-en="Recent conversations">گفتگوهای اخیر</h2><p data-fa="پروژه‌هایی که اخیراً دنبال کرده‌اید" data-en="Projects you recently followed">پروژه‌هایی که اخیراً دنبال کرده‌اید</p></div><button class="section-link" type="button" data-view-target="chat"><span data-fa="مشاهده همه" data-en="View all">مشاهده همه</span><svg class="icon"><use href="#i-arrow"/></svg></button></div><div class="recent-list"><button class="recent-item" type="button" data-view-target="compare"><span class="recent-icon"><svg class="icon"><use href="#i-search"/></svg></span><span style="min-width:0;text-align:start"><strong data-fa="تحلیل بازار انرژی پاک" data-en="Clean energy market analysis">تحلیل بازار انرژی پاک</strong><p data-fa="پژوهش + تحلیل + منتقد" data-en="Research + analysis + critic">پژوهش + تحلیل + منتقد</p><small data-fa="۱۲ دقیقه قبل · امتیاز ۹۴" data-en="12 min ago · score 94">۱۲ دقیقه قبل · امتیاز ۹۴</small></span></button><button class="recent-item" type="button" data-view-target="workspace"><span class="recent-icon" style="color:var(--purple);background:rgba(170,155,255,.1)"><svg class="icon"><use href="#i-code"/></svg></span><span style="min-width:0;text-align:start"><strong data-fa="ساخت API احراز هویت" data-en="Build an auth API">ساخت API احراز هویت</strong><p data-fa="کدنویس + استدلال + کیفیت" data-en="Coding + reasoning + quality">کدنویس + استدلال + کیفیت</p><small data-fa="امروز · در حال اجرا" data-en="Today · running">امروز · در حال اجرا</small></span></button><button class="recent-item" type="button" data-view-target="chat"><span class="recent-icon" style="color:var(--orange);background:rgba(255,191,121,.1)"><svg class="icon"><use href="#i-pen"/></svg></span><span style="min-width:0;text-align:start"><strong data-fa="گزارش محصول Ata AI 8" data-en="Ata AI 8 product brief">گزارش محصول Ata AI 8</strong><p data-fa="نویسنده + طراح + منتقد" data-en="Writer + designer + critic">نویسنده + طراح + منتقد</p><small data-fa="دیروز · تکمیل شده" data-en="Yesterday · completed">دیروز · تکمیل شده</small></span></button></div></section>
+          </div>
+
+          <div class="dashboard-deep-dive">
+            <section class="panel pad health-panel">
+              <div class="panel-header"><div><h2 data-fa="سلامت اجرای سیستم" data-en="Run health">سلامت اجرای سیستم</h2><p data-fa="ترکیب کیفیت، سرعت و پایداری Providerها" data-en="Quality, latency and provider resilience">ترکیب کیفیت، سرعت و پایداری Providerها</p></div><span class="pill green"><i class="live-dot" style="width:5px;height:5px;box-shadow:none"></i><span data-fa="پایدار" data-en="Stable">پایدار</span></span></div>
+              <div class="health-top"><div class="health-gauge"><div class="health-gauge-content"><strong>94</strong><span data-fa="امتیاز سلامت" data-en="health score">امتیاز سلامت</span></div></div><div class="health-copy"><h3 data-fa="سیستم برای یک شورای جدید آماده است" data-en="System is ready for a new council">سیستم برای یک شورای جدید آماده است</h3><p data-fa="هیچ Providerای در پنجره‌ی فعلی خطای بحرانی ندارد. سه هشدار منبعی برای بررسی انسانی باقی مانده است." data-en="No provider has a critical error in the current window. Three source warnings remain for human review.">هیچ Providerای در پنجره‌ی فعلی خطای بحرانی ندارد. سه هشدار منبعی برای بررسی انسانی باقی مانده است.</p><div class="health-kpis"><div class="health-kpi"><span data-fa="پایداری" data-en="Uptime">پایداری</span><strong>99.2%</strong></div><div class="health-kpi"><span data-fa="خطای Provider" data-en="Provider errors">خطای Provider</span><strong style="color:var(--green)">0.8%</strong></div><div class="health-kpi"><span data-fa="منابع علامت‌دار" data-en="Flagged sources">منابع علامت‌دار</span><strong style="color:var(--orange)">3</strong></div><div class="health-kpi"><span data-fa="چرخه متوسط" data-en="Avg. rounds">چرخه متوسط</span><strong>2.1</strong></div></div></div></div>
+              <div class="latency-block"><div class="latency-block-head"><strong data-fa="توزیع زمان پاسخ بر اساس نقش" data-en="Latency by role">توزیع زمان پاسخ بر اساس نقش</strong><span data-fa="هدف · زیر ۳ ثانیه" data-en="Target · under 3s">هدف · زیر ۳ ثانیه</span></div><div class="latency-list"><div class="latency-row"><span data-fa="پژوهشگر" data-en="Researcher">پژوهشگر</span><span class="latency-bar"><span style="width:42%"></span></span><span>1.2s</span></div><div class="latency-row"><span data-fa="تحلیلگر" data-en="Analyst">تحلیلگر</span><span class="latency-bar"><span style="width:55%"></span></span><span>1.7s</span></div><div class="latency-row"><span data-fa="کدنویس" data-en="Coder">کدنویس</span><span class="latency-bar"><span style="width:76%"></span></span><span>2.8s</span></div><div class="latency-row"><span data-fa="منتقد" data-en="Critic">منتقد</span><span class="latency-bar"><span style="width:84%"></span></span><span>3.1s</span></div></div></div>
+            </section>
+            <section class="panel pad roster-panel"><div class="panel-header"><div><h2 data-fa="رُستر ایجنت‌ها" data-en="Agent roster">رُستر ایجنت‌ها</h2><p data-fa="هشت نقش، هشت قرارداد، یک استاندارد خروجی" data-en="Eight roles, eight contracts, one output standard">هشت نقش، هشت قرارداد، یک استاندارد خروجی</p></div><button class="section-link" type="button" data-view-target="models"><span data-fa="مسیریابی مدل" data-en="Model routing">مسیریابی مدل</span><svg class="icon"><use href="#i-arrow"/></svg></button></div><div class="roster-grid" id="agent-roster"></div><div class="roster-footer"><span data-fa="روی هر نقش برای بررسی قرارداد خروجی کلیک کنید" data-en="Select a role to inspect its output contract">روی هر نقش برای بررسی قرارداد خروجی کلیک کنید</span><button class="section-link" type="button" data-view-target="workspace"><span data-fa="باز کردن کنترل‌خانه" data-en="Open control room">باز کردن کنترل‌خانه</span><svg class="icon"><use href="#i-arrow"/></svg></button></div></section>
+          </div>
+        </section>
+
+        <!-- Chat -->
+        <section class="view" id="view-chat" data-view="chat" aria-labelledby="chat-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="فضای گفت‌وگو" data-en="Conversation workspace">فضای گفت‌وگو</div><h1 id="chat-title" data-fa="با تیم هوش مصنوعی صحبت کنید." data-en="Talk to your AI team.">با تیم هوش مصنوعی صحبت کنید.</h1><p class="subtitle" data-fa="حالت اجرا را انتخاب کنید، نقش‌ها را فعال کنید و پاسخ‌ها را در لحظه دنبال کنید." data-en="Choose a run mode, activate roles and follow every response in real time.">حالت اجرا را انتخاب کنید، نقش‌ها را فعال کنید و پاسخ‌ها را در لحظه دنبال کنید.</p></div><div class="page-heading-actions"><div class="segmented" id="chat-mode"><button class="active" type="button" data-mode="team" data-fa="Team Mode" data-en="Team Mode">Team Mode</button><button type="button" data-mode="independent" data-fa="Independent" data-en="Independent">Independent</button></div><button class="btn secondary" type="button" id="clear-chat"><svg class="icon"><use href="#i-refresh"/></svg><span data-fa="گفت‌وگوی جدید" data-en="New chat">گفت‌وگوی جدید</span></button></div></div>
+          <div class="chat-layout"><section class="panel chat-main"><div class="chat-header"><div class="chat-header-copy"><span class="chat-orb"><svg class="icon"><use href="#i-spark"/></svg></span><div><h2 data-fa="شورای طراحی محصول" data-en="Product design council">شورای طراحی محصول</h2><p id="chat-status" data-fa="Team Mode · ۸ ایجنت آماده" data-en="Team Mode · 8 agents ready">Team Mode · ۸ ایجنت آماده</p></div></div><span class="pill green"><i class="live-dot" style="width:5px;height:5px;box-shadow:none"></i><span data-fa="آماده" data-en="Ready">آماده</span></span></div><div class="chat-messages" id="chat-messages"><div class="message user"><span class="message-avatar"><svg class="icon"><use href="#i-grid"/></svg></span><div class="message-body"><div class="message-meta"><span data-fa="شما" data-en="You">شما</span><time>10:42</time></div><div class="message-bubble" data-fa="یک اپلیکیشن آموزشی چندسکویی برای نوجوانان طراحی کن؛ تجربه کاربری، معماری فنی و مدل درآمدی را پوشش بده." data-en="Design a cross-platform learning app for teenagers; cover UX, technical architecture and the revenue model.">یک اپلیکیشن آموزشی چندسکویی برای نوجوانان طراحی کن؛ تجربه کاربری، معماری فنی و مدل درآمدی را پوشش بده.</div></div></div><div class="message"><span class="message-avatar"><svg class="icon"><use href="#i-brain"/></svg></span><div class="message-body"><div class="message-meta"><span data-fa="Ata Supervisor · خلاصه تیم" data-en="Ata Supervisor · team brief">Ata Supervisor · خلاصه تیم</span><time>10:43</time></div><div class="message-bubble"><p data-fa="درخواست به چهار مسیر مستقل تقسیم شد و سپس برای نقد و کنترل کیفیت به جریان مشترک برگشت:" data-en="The request was split into four independent tracks, then returned to a shared review flow:">درخواست به چهار مسیر مستقل تقسیم شد و سپس برای نقد و کنترل کیفیت به جریان مشترک برگشت:</p><ul><li data-fa="پژوهشگر: نیازهای یادگیری و نمونه‌های بازار" data-en="Research: learning needs and market patterns">پژوهشگر: نیازهای یادگیری و نمونه‌های بازار</li><li data-fa="طراح و نویسنده: تجربه و زبان محصول" data-en="Design + writer: product experience and voice">طراح و نویسنده: تجربه و زبان محصول</li><li data-fa="کدنویس و تحلیلگر: معماری و مدل درآمدی" data-en="Coding + analysis: architecture and revenue model">کدنویس و تحلیلگر: معماری و مدل درآمدی</li></ul><div class="message-tag-row"><span class="pill cyan">۸ agent outputs</span><span class="pill green">Quality 94/100</span><span class="pill orange">3 sources flagged</span></div></div></div></div></div><div class="composer"><div class="composer-box"><button class="top-icon-btn" type="button" aria-label="Attach file"><svg class="icon"><use href="#i-paperclip"/></svg></button><textarea id="chat-input" rows="1" data-placeholder-fa="درخواست خود را برای شورای هوش مصنوعی بنویسید..." data-placeholder-en="Write a request for the AI council..." placeholder="درخواست خود را برای شورای هوش مصنوعی بنویسید..."></textarea><button class="composer-btn" type="button" id="send-message" aria-label="Send message"><svg class="icon"><use href="#i-send"/></svg></button></div><div class="composer-tools"><span><svg class="icon" style="width:13px;height:13px"><use href="#i-shield"/></svg><span data-fa="کلیدها هرگز در مرورگر ذخیره نمی‌شوند" data-en="Keys never leave the backend">کلیدها هرگز در مرورگر ذخیره نمی‌شوند</span></span><span data-fa="Enter برای ارسال · Shift+Enter خط جدید" data-en="Enter to send · Shift+Enter for new line">Enter برای ارسال · Shift+Enter خط جدید</span></div></div></section><aside class="chat-sidebar"><section class="panel agent-select-panel"><div class="panel-header"><div><h2 data-fa="انتخاب ایجنت‌ها" data-en="Select agents">انتخاب ایجنت‌ها</h2><p data-fa="نقش‌های فعال در این اجرا" data-en="Roles active in this run">نقش‌های فعال در این اجرا</p></div><span class="pill cyan" id="selected-count">۸</span></div><div class="agent-select-list" id="agent-selector"></div><button class="btn ghost small full" type="button" id="toggle-all-agents" data-fa="حذف انتخاب همه" data-en="Deselect all">حذف انتخاب همه</button></section><section class="panel run-card"><div class="panel-header"><div><h3 data-fa="هزینه و محدودیت" data-en="Cost & limits">هزینه و محدودیت</h3><p data-fa="پیش‌بینی پیش از اجرا" data-en="Pre-run estimate">پیش‌بینی پیش از اجرا</p></div><svg class="icon" style="color:var(--orange)"><use href="#i-wallet"/></svg></div><div class="cost-row"><span data-fa="هزینه تخمینی" data-en="Estimated cost">هزینه تخمینی</span><strong id="estimate-cost">$0.42 – $0.86</strong></div><div class="cost-row"><span data-fa="سقف دورها" data-en="Round limit">سقف دورها</span><strong>3</strong></div><div class="cost-row"><span data-fa="حالت امنیت" data-en="Security">حالت امنیت</span><strong style="color:var(--green)" data-fa="محافظت‌شده" data-en="Protected">محافظت‌شده</strong></div><button class="btn full" type="button" id="run-chat-btn" style="margin-top:15px"><svg class="icon"><use href="#i-play"/></svg><span data-fa="اجرای شورا" data-en="Run council">اجرای شورا</span></button></section></aside></div>
+        </section>
+
+        <!-- Agent workspace -->
+        <section class="view" id="view-workspace" data-view="workspace" aria-labelledby="workspace-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="Orchestrator control room" data-en="Orchestrator control room">Orchestrator control room</div><h1 id="workspace-title" data-fa="گردش‌کار را از نزدیک ببینید." data-en="Watch the workflow unfold.">گردش‌کار را از نزدیک ببینید.</h1><p class="subtitle" data-fa="هر نقش ورودی، وضعیت، مدل، هزینه و خروجی ساختاریافته خودش را دارد." data-en="Every role has its own input, status, model, cost and structured output.">هر نقش ورودی، وضعیت، مدل، هزینه و خروجی ساختاریافته خودش را دارد.</p></div><div class="page-heading-actions"><span class="pill orange"><i class="live-dot" style="width:5px;height:5px;background:var(--orange);box-shadow:none"></i><span data-fa="Preview run · #A8-024862" data-en="Preview run · #A8-024862">Preview run · #A8-024862</span></span><button class="btn" type="button" id="workspace-run-btn"><svg class="icon"><use href="#i-play"/></svg><span data-fa="شروع اجرا" data-en="Start run">شروع اجرا</span></button></div></div>
+          <div class="workspace-layout"><section class="panel pad pipeline-panel"><div class="panel-header"><div><h2 data-fa="Team Mode pipeline" data-en="Team Mode pipeline">Team Mode pipeline</h2><p data-fa="وظایف مستقل موازی، بررسی مشترک و خروجی واحد" data-en="Parallel tasks, shared review and one unified output">وظایف مستقل موازی، بررسی مشترک و خروجی واحد</p></div><div class="segmented"><button class="active" type="button" data-workflow-mode="team" data-fa="گروهی" data-en="Team">گروهی</button><button type="button" data-workflow-mode="independent" data-fa="مستقل" data-en="Independent">مستقل</button></div></div><div class="pipeline" id="pipeline"></div><div class="workspace-main-footer"><div class="run-progress-copy"><strong id="workflow-progress-label" data-fa="در حال بررسی خروجی‌ها توسط Critic" data-en="Critic is reviewing outputs">در حال بررسی خروجی‌ها توسط Critic</strong><small id="workflow-progress-sub" data-fa="دور ۲ از ۳ · محدودیت چرخه فعال است" data-en="Round 2 of 3 · cycle guard enabled">دور ۲ از ۳ · محدودیت چرخه فعال است</small><div class="run-progress-bar"><span id="workflow-progress-bar"></span></div></div><button class="btn secondary small" type="button" id="cancel-run"><svg class="icon"><use href="#i-close"/></svg><span data-fa="توقف اجرا" data-en="Stop run">توقف اجرا</span></button></div></section><aside class="panel event-panel"><div class="panel-header"><div><h2 data-fa="رویدادهای اجرا" data-en="Run events">رویدادهای اجرا</h2><p data-fa="ثبت قابل ردیابی تصمیم‌ها" data-en="Traceable decisions">ثبت قابل ردیابی تصمیم‌ها</p></div><button class="top-icon-btn" type="button" id="refresh-events" aria-label="Refresh events"><svg class="icon"><use href="#i-refresh"/></svg></button></div><div class="event-log" id="event-log"></div></aside></div>
+        </section>
+
+        <!-- Compare -->
+        <section class="view" id="view-compare" data-view="compare" aria-labelledby="compare-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="Evaluation layer" data-en="Evaluation layer">Evaluation layer</div><h1 id="compare-title" data-fa="پاسخ‌ها را کنار هم ببینید." data-en="Put every answer side by side.">پاسخ‌ها را کنار هم ببینید.</h1><p class="subtitle" data-fa="توافق مدل‌ها حقیقت را تضمین نمی‌کند؛ کیفیت، منابع و استدلال را جداگانه بررسی کنید." data-en="Model agreement is not truth. Review quality, sources and reasoning independently.">توافق مدل‌ها حقیقت را تضمین نمی‌کند؛ کیفیت، منابع و استدلال را جداگانه بررسی کنید.</p></div><div class="page-heading-actions"><button class="btn secondary" type="button" id="export-report"><svg class="icon"><use href="#i-file"/></svg><span data-fa="خروجی گزارش" data-en="Export report">خروجی گزارش</span></button><button class="btn" type="button" data-view-target="chat"><svg class="icon"><use href="#i-plus"/></svg><span data-fa="مقایسه جدید" data-en="New comparison">مقایسه جدید</span></button></div></div>
+          <div class="compare-summary"><div class="summary-card"><span class="pill cyan" data-fa="AI Council" data-en="AI Council">AI Council</span><strong>94 / 100</strong><p data-fa="امتیاز ترکیبی کیفیت" data-en="Composite quality score">امتیاز ترکیبی کیفیت</p></div><div class="summary-card"><span class="muted" data-fa="پاسخ‌ها" data-en="Responses">پاسخ‌ها</span><strong>8</strong><p data-fa="۳ مستقل · ۵ وابسته" data-en="3 independent · 5 dependent">۳ مستقل · ۵ وابسته</p></div><div class="summary-card"><span class="muted" data-fa="منابع" data-en="Sources">منابع</span><strong>17</strong><p style="color:var(--orange)" data-fa="۳ نیازمند بررسی" data-en="3 need review">۳ نیازمند بررسی</p></div><div class="summary-card"><span class="muted" data-fa="زمان" data-en="Latency">زمان</span><strong>18.4s</strong><p style="color:var(--green)" data-fa="در محدوده هدف" data-en="Within target">در محدوده هدف</p></div></div>
+          <div class="compare-layout"><section class="panel compare-agents"><div class="panel-header" style="padding:4px 4px 8px;margin-bottom:4px"><div><h2 data-fa="هشت خروجی" data-en="Eight outputs">هشت خروجی</h2><p data-fa="انتخاب برای مشاهده" data-en="Select to inspect">انتخاب برای مشاهده</p></div></div><div id="compare-agent-list"></div></section><section class="panel response-panel" id="response-panel"></section></div>
+        </section>
+
+        <!-- Models -->
+        <section class="view" id="view-models" data-view="models" aria-labelledby="models-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="Model gateway" data-en="Model gateway">Model gateway</div><h1 id="models-title" data-fa="مدل مناسب، برای نقش مناسب." data-en="The right model for every role.">مدل مناسب، برای نقش مناسب.</h1><p class="subtitle" data-fa="ارائه‌دهنده‌ها مستقل‌اند؛ با Adapter استاندارد می‌توانیم مدل را بدون تغییر نقش ایجنت جابه‌جا کنیم." data-en="Providers stay independent. A standard adapter lets us swap models without changing an agent's role.">ارائه‌دهنده‌ها مستقل‌اند؛ با Adapter استاندارد می‌توانیم مدل را بدون تغییر نقش ایجنت جابه‌جا کنیم.</p></div><div class="page-heading-actions"><span class="pill green"><i class="live-dot" style="width:5px;height:5px;box-shadow:none"></i><span data-fa="۴ Provider آماده" data-en="4 providers ready">۴ Provider آماده</span></span><button class="btn" type="button" id="add-provider"><svg class="icon"><use href="#i-plus"/></svg><span data-fa="اتصال Provider" data-en="Connect provider">اتصال Provider</span></button></div></div>
+          <div class="provider-grid"><article class="provider-card"><div class="provider-head"><span class="provider-logo">GPT</span><span class="pill green" data-fa="فعال" data-en="Active">فعال</span></div><strong>OpenAI</strong><p data-fa="تحلیل، نویسندگی و کنترل کیفیت با مدل‌های reasoning." data-en="Analysis, writing and quality control with reasoning models.">تحلیل، نویسندگی و کنترل کیفیت با مدل‌های reasoning.</p><div class="provider-footer"><span>gpt-5.1 · <span class="number">42ms</span></span><button class="connect-btn" type="button" data-fa="مدیریت" data-en="Manage">مدیریت</button></div></article><article class="provider-card"><div class="provider-head"><span class="provider-logo">✦</span><span class="pill green" data-fa="فعال" data-en="Active">فعال</span></div><strong>Google Gemini</strong><p data-fa="تحقیق چندوجهی و استدلال با context طولانی." data-en="Multimodal research and long-context reasoning.">تحقیق چندوجهی و استدلال با context طولانی.</p><div class="provider-footer"><span>gemini-2.5 · <span class="number">68ms</span></span><button class="connect-btn" type="button" data-fa="مدیریت" data-en="Manage">مدیریت</button></div></article><article class="provider-card"><div class="provider-head"><span class="provider-logo">A</span><span class="pill green" data-fa="فعال" data-en="Active">فعال</span></div><strong>Anthropic</strong><p data-fa="کدنویسی و طراحی با توجه به ایمنی و دقت ساختاری." data-en="Coding and design with safety and structural precision.">کدنویسی و طراحی با توجه به ایمنی و دقت ساختاری.</p><div class="provider-footer"><span>claude-sonnet · <span class="number">54ms</span></span><button class="connect-btn" type="button" data-fa="مدیریت" data-en="Manage">مدیریت</button></div></article><article class="provider-card"><div class="provider-head"><span class="provider-logo">DS</span><span class="pill" data-fa="پشتیبان" data-en="Standby">پشتیبان</span></div><strong>DeepSeek</strong><p data-fa="مسیر پشتیبان برای نقد، هزینه کمتر و تاب‌آوری بیشتر." data-en="Fallback path for critique, lower cost and resilience.">مسیر پشتیبان برای نقد، هزینه کمتر و تاب‌آوری بیشتر.</p><div class="provider-footer"><span>deepseek-chat · <span class="number">81ms</span></span><button class="connect-btn" type="button" data-fa="تنظیم" data-en="Configure">تنظیم</button></div></article></div>
+          <section class="panel pad model-routing"><div class="panel-header"><div><h2 data-fa="مسیریابی نقش‌ها" data-en="Role routing">مسیریابی نقش‌ها</h2><p data-fa="تخصیص فعلی بر اساس کیفیت، سرعت و هزینه" data-en="Current allocation by quality, speed and cost">تخصیص فعلی بر اساس کیفیت، سرعت و هزینه</p></div><button class="btn ghost small" type="button" data-view-target="settings"><svg class="icon"><use href="#i-settings"/></svg><span data-fa="ویرایش سیاست" data-en="Edit policy">ویرایش سیاست</span></button></div><div class="routing-table"><table><thead><tr><th data-fa="ایجنت" data-en="Agent">ایجنت</th><th data-fa="مدل اصلی" data-en="Primary model">مدل اصلی</th><th data-fa="پشتیبان" data-en="Fallback">پشتیبان</th><th data-fa="بودجه توکن" data-en="Token budget">بودجه توکن</th><th data-fa="وضعیت" data-en="Status">وضعیت</th></tr></thead><tbody id="routing-rows"></tbody></table></div></section>
+        </section>
+
+        <!-- Memory -->
+        <section class="view" id="view-memory" data-view="memory" aria-labelledby="memory-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="Memory layer" data-en="Memory layer">Memory layer</div><h1 id="memory-title" data-fa="حافظه‌ای که در کنترل شماست." data-en="Memory on your terms.">حافظه‌ای که در کنترل شماست.</h1><p class="subtitle" data-fa="حافظه کوتاه‌مدت، ترجیحات مجاز و اسناد پروژه را ببینید، ویرایش کنید یا حذف کنید." data-en="Inspect, edit or delete short-term context, approved preferences and project documents.">حافظه کوتاه‌مدت، ترجیحات مجاز و اسناد پروژه را ببینید، ویرایش کنید یا حذف کنید.</p></div><div class="page-heading-actions"><button class="btn secondary" type="button" id="clear-memory"><svg class="icon"><use href="#i-refresh"/></svg><span data-fa="مدیریت داده‌ها" data-en="Manage data">مدیریت داده‌ها</span></button><button class="btn" type="button" id="add-memory"><svg class="icon"><use href="#i-plus"/></svg><span data-fa="افزودن حافظه" data-en="Add memory">افزودن حافظه</span></button></div></div>
+          <div class="memory-layout"><section class="panel pad"><div class="panel-header"><div><h2 data-fa="حافظه‌های ذخیره‌شده" data-en="Saved memories">حافظه‌های ذخیره‌شده</h2><p data-fa="آخرین به‌روزرسانی · ۲ دقیقه قبل" data-en="Last updated · 2 minutes ago">آخرین به‌روزرسانی · ۲ دقیقه قبل</p></div><span class="pill cyan">12 items</span></div><div class="memory-list"><article class="memory-item"><span class="memory-icon"><svg class="icon"><use href="#i-brain"/></svg></span><div><strong data-fa="زبان خروجی ترجیحی: فارسی" data-en="Preferred output language: Persian">زبان خروجی ترجیحی: فارسی</strong><p data-fa="برای گزارش‌ها و پاسخ‌های نهایی، فارسی رسمی و واضح استفاده شود." data-en="Use clear formal Persian for reports and final answers.">برای گزارش‌ها و پاسخ‌های نهایی، فارسی رسمی و واضح استفاده شود.</p><small data-fa="حافظه بلندمدت · ذخیره با اجازه کاربر" data-en="Long-term memory · user-approved">حافظه بلندمدت · ذخیره با اجازه کاربر</small></div><button class="top-icon-btn" type="button" aria-label="Delete memory"><svg class="icon"><use href="#i-more"/></svg></button></article><article class="memory-item"><span class="memory-icon" style="color:var(--cyan);background:rgba(121,245,229,.09)"><svg class="icon"><use href="#i-folder"/></svg></span><div><strong data-fa="پروژه: Ata AI 8 MVP" data-en="Project: Ata AI 8 MVP">پروژه: Ata AI 8 MVP</strong><p data-fa="FastAPI، React، PostgreSQL و اجرای موازی ایجنت‌ها در محدوده پروژه." data-en="FastAPI, React, PostgreSQL and parallel agent runs for this project.">FastAPI، React، PostgreSQL و اجرای موازی ایجنت‌ها در محدوده پروژه.</p><small data-fa="حافظه پروژه · ۵ سند مرتبط" data-en="Project memory · 5 linked documents">حافظه پروژه · ۵ سند مرتبط</small></div><button class="top-icon-btn" type="button" aria-label="More memory options"><svg class="icon"><use href="#i-more"/></svg></button></article><article class="memory-item"><span class="memory-icon" style="color:var(--orange);background:rgba(255,191,121,.09)"><svg class="icon"><use href="#i-file"/></svg></span><div><strong data-fa="تصمیم: سقف چرخه همکاری = ۳" data-en="Decision: collaboration cycle limit = 3">تصمیم: سقف چرخه همکاری = ۳</strong><p data-fa="برای جلوگیری از حلقه بی‌نهایت، بعد از سه دور توقف یا تأیید انسانی لازم است." data-en="Prevent infinite loops; stop or request human approval after three rounds.">برای جلوگیری از حلقه بی‌نهایت، بعد از سه دور توقف یا تأیید انسانی لازم است.</p><small data-fa="حافظه پروژه · ثبت‌شده امروز" data-en="Project memory · saved today">حافظه پروژه · ثبت‌شده امروز</small></div><button class="top-icon-btn" type="button" aria-label="More memory options"><svg class="icon"><use href="#i-more"/></svg></button></article></div></section><aside class="memory-side"><section class="panel storage-card"><div class="panel-header"><div><h2 data-fa="فضای حافظه" data-en="Memory storage">فضای حافظه</h2><p data-fa="رمزنگاری‌شده در PostgreSQL" data-en="Encrypted in PostgreSQL">رمزنگاری‌شده در PostgreSQL</p></div><svg class="icon" style="color:var(--cyan)"><use href="#i-database"/></svg></div><div class="metric-value number" style="font-size:1.4rem">1.24 GB <small style="font-size:.62rem;color:var(--muted);font-weight:500">/ 3 GB</small></div><div class="storage-bar"><span></span></div><div class="storage-caption"><span data-fa="حافظه پروژه" data-en="Project memory">حافظه پروژه</span><span>42%</span></div></section><section class="panel pad"><div class="panel-header"><div><h2 data-fa="سطح دسترسی" data-en="Access scope">سطح دسترسی</h2><p data-fa="پیش‌فرض‌های امن" data-en="Secure defaults">پیش‌فرض‌های امن</p></div><svg class="icon" style="color:var(--green)"><use href="#i-shield"/></svg></div><div class="setting-row"><div class="setting-copy"><strong data-fa="اشتراک با ایجنت‌ها" data-en="Share with agents">اشتراک با ایجنت‌ها</strong><small data-fa="فقط در پروژه فعال" data-en="Active project only">فقط در پروژه فعال</small></div><button class="switch on" type="button" aria-label="Toggle sharing" aria-pressed="true"></button></div><div class="setting-row"><div class="setting-copy"><strong data-fa="حافظه بلندمدت" data-en="Long-term memory">حافظه بلندمدت</strong><small data-fa="با اجازه صریح" data-en="Explicit approval">با اجازه صریح</small></div><button class="switch on" type="button" aria-label="Toggle long term memory" aria-pressed="true"></button></div></section></aside></div>
+        </section>
+
+        <!-- Projects -->
+        <section class="view" id="view-projects" data-view="projects" aria-labelledby="projects-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="Project memory" data-en="Project memory">Project memory</div><h1 id="projects-title" data-fa="هر پروژه، یک فضای فکر مستقل." data-en="Every project, its own context.">هر پروژه، یک فضای فکر مستقل.</h1><p class="subtitle" data-fa="اسناد، گفتگوها، تصمیم‌ها و حافظه پروژه را جدا و قابل کنترل نگه دارید." data-en="Keep documents, conversations, decisions and project memory separate and controllable.">اسناد، گفتگوها، تصمیم‌ها و حافظه پروژه را جدا و قابل کنترل نگه دارید.</p></div><div class="page-heading-actions"><button class="btn" type="button" id="new-project"><svg class="icon"><use href="#i-plus"/></svg><span data-fa="پروژه جدید" data-en="New project">پروژه جدید</span></button></div></div>
+          <div class="project-grid"><article class="project-card"><span class="project-icon"><svg class="icon"><use href="#i-network"/></svg></span><strong data-fa="Ata AI 8 MVP" data-en="Ata AI 8 MVP">Ata AI 8 MVP</strong><p data-fa="هسته چندایجنتی و رابط کنترل‌خانه محصول." data-en="Multi-agent core and product control-room interface.">هسته چندایجنتی و رابط کنترل‌خانه محصول.</p><div class="project-footer"><span data-fa="۵ سند · امروز" data-en="5 docs · today">۵ سند · امروز</span><span class="project-people"><i class="mini-person">ع</i><i class="mini-person">AI</i><i class="mini-person">+</i></span></div></article><article class="project-card"><span class="project-icon"><svg class="icon"><use href="#i-code"/></svg></span><strong data-fa="Auth API design" data-en="Auth API design">Auth API design</strong><p data-fa="بررسی معماری، تهدیدها و تست‌های سرویس احراز هویت." data-en="Architecture, threats and tests for an authentication service.">بررسی معماری، تهدیدها و تست‌های سرویس احراز هویت.</p><div class="project-footer"><span data-fa="۹ سند · دیروز" data-en="9 docs · yesterday">۹ سند · دیروز</span><span class="project-people"><i class="mini-person">ع</i><i class="mini-person">C</i></span></div></article><article class="project-card"><span class="project-icon"><svg class="icon"><use href="#i-flask"/></svg></span><strong data-fa="Research lab" data-en="Research lab">Research lab</strong><p data-fa="آزمایش مدل‌ها روی کیفیت پاسخ فارسی و هزینه اجرا." data-en="Model evaluations for Persian quality and run cost.">آزمایش مدل‌ها روی کیفیت پاسخ فارسی و هزینه اجرا.</p><div class="project-footer"><span data-fa="۲۱ سند · ۳ روز قبل" data-en="21 docs · 3 days ago">۲۱ سند · ۳ روز قبل</span><span class="project-people"><i class="mini-person">ع</i><i class="mini-person">R</i><i class="mini-person">Q</i></span></div></article></div><section class="panel pad" style="margin-top:16px"><div class="section-head"><div><h2 data-fa="الگوی پیشنهادی پروژه" data-en="Suggested project pattern">الگوی پیشنهادی پروژه</h2><p data-fa="هر پروژه با حافظه، بودجه و سیاست اجرای مستقل شروع می‌شود." data-en="Every project starts with isolated memory, budget and run policies.">هر پروژه با حافظه، بودجه و سیاست اجرای مستقل شروع می‌شود.</p></div><span class="pill purple" data-fa="۳ پیش‌فرض" data-en="3 defaults">۳ پیش‌فرض</span></div><div class="recent-list"><div class="recent-item"><span class="recent-icon"><svg class="icon"><use href="#i-shield"/></svg></span><span style="text-align:start"><strong data-fa="جداسازی داده‌ها" data-en="Data isolation">جداسازی داده‌ها</strong><p data-fa="داده‌ها بین کاربران و پروژه‌ها مخلوط نمی‌شوند." data-en="User and project data never mix.">داده‌ها بین کاربران و پروژه‌ها مخلوط نمی‌شوند.</p></span></div><div class="recent-item"><span class="recent-icon" style="color:var(--orange);background:rgba(255,191,121,.1)"><svg class="icon"><use href="#i-wallet"/></svg></span><span style="text-align:start"><strong data-fa="کنترل هزینه" data-en="Cost guardrails">کنترل هزینه</strong><p data-fa="سقف توکن و چرخه از ابتدا قابل تنظیم است." data-en="Token and cycle limits are configurable from day one.">سقف توکن و چرخه از ابتدا قابل تنظیم است.</p></span></div><div class="recent-item"><span class="recent-icon" style="color:var(--cyan);background:rgba(121,245,229,.1)"><svg class="icon"><use href="#i-eye"/></svg></span><span style="text-align:start"><strong data-fa="قابل ارزیابی" data-en="Evaluable by design">قابل ارزیابی</strong><p data-fa="هر اجرای ایجنت خروجی ساختاریافته دارد." data-en="Every agent run emits structured output.">هر اجرای ایجنت خروجی ساختاریافته دارد.</p></span></div></div></section>
+        </section>
+
+        <!-- Analytics -->
+        <section class="view" id="view-analytics" data-view="analytics" aria-labelledby="analytics-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="Observability" data-en="Observability">Observability</div><h1 id="analytics-title" data-fa="کیفیت را اندازه بگیرید، نه فقط توافق را." data-en="Measure quality, not just agreement.">کیفیت را اندازه بگیرید، نه فقط توافق را.</h1><p class="subtitle" data-fa="هزینه، سرعت، کیفیت و نرخ خطا برای هر ارائه‌دهنده و نقش قابل مشاهده است." data-en="Cost, latency, quality and error rate are visible for every provider and role.">هزینه، سرعت، کیفیت و نرخ خطا برای هر ارائه‌دهنده و نقش قابل مشاهده است.</p></div><div class="page-heading-actions"><select class="select-field" style="width:auto;min-width:130px" aria-label="Time range"><option data-fa="۳۰ روز اخیر" data-en="Last 30 days">۳۰ روز اخیر</option><option data-fa="۷ روز اخیر" data-en="Last 7 days">۷ روز اخیر</option></select><button class="btn secondary" type="button" id="download-analytics"><svg class="icon"><use href="#i-file"/></svg><span data-fa="دریافت CSV" data-en="Download CSV">دریافت CSV</span></button></div></div>
+          <div class="analytics-grid"><section class="panel chart-panel"><div class="panel-header"><div><h2 data-fa="حجم اجرا و هزینه" data-en="Runs and spend">حجم اجرا و هزینه</h2><p data-fa="مقایسه روزانه در ماه جاری" data-en="Daily comparison this month">مقایسه روزانه در ماه جاری</p></div><div class="chart-legend"><span class="legend-item"><i class="legend-dot"></i><span data-fa="اجرا" data-en="Runs">اجرا</span></span><span class="legend-item"><i class="legend-dot purple"></i><span data-fa="هزینه" data-en="Spend">هزینه</span></span></div></div><div class="chart"><div class="chart-grid-lines"><span></span><span></span><span></span><span></span></div><div class="chart-col"><i class="chart-bar" style="--h:35%"></i><i class="chart-bar purple" style="--h:18%"></i><small>01</small></div><div class="chart-col"><i class="chart-bar" style="--h:46%"></i><i class="chart-bar purple" style="--h:25%"></i><small>05</small></div><div class="chart-col"><i class="chart-bar" style="--h:42%"></i><i class="chart-bar purple" style="--h:23%"></i><small>09</small></div><div class="chart-col"><i class="chart-bar" style="--h:62%"></i><i class="chart-bar purple" style="--h:31%"></i><small>13</small></div><div class="chart-col"><i class="chart-bar" style="--h:57%"></i><i class="chart-bar purple" style="--h:39%"></i><small>17</small></div><div class="chart-col"><i class="chart-bar" style="--h:72%"></i><i class="chart-bar purple" style="--h:46%"></i><small>21</small></div><div class="chart-col"><i class="chart-bar" style="--h:66%"></i><i class="chart-bar purple" style="--h:42%"></i><small>25</small></div><div class="chart-col"><i class="chart-bar" style="--h:84%"></i><i class="chart-bar purple" style="--h:54%"></i><small>29</small></div></div></section><aside class="analytics-side"><section class="panel insight-card"><div class="panel-header"><div><h2 data-fa="کیفیت خروجی" data-en="Output quality">کیفیت خروجی</h2><p data-fa="میانگین امتیاز Quality Agent" data-en="Quality Agent average">میانگین امتیاز Quality Agent</p></div><svg class="icon" style="color:var(--green)"><use href="#i-quality"/></svg></div><div class="insight-value">98.4%</div><p style="color:var(--green)" data-fa="↑ ۲.۱٪ نسبت به دوره قبل" data-en="↑ 2.1% vs previous period">↑ ۲.۱٪ نسبت به دوره قبل</p></section><section class="panel insight-card"><div class="panel-header"><div><h2 data-fa="میانگین زمان پاسخ" data-en="Average latency">میانگین زمان پاسخ</h2><p data-fa="از دریافت تا خروجی نهایی" data-en="Request to final output">از دریافت تا خروجی نهایی</p></div><svg class="icon" style="color:var(--orange)"><use href="#i-clock"/></svg></div><div class="insight-value">18.4s</div><p style="color:var(--green)" data-fa="۲۸٪ سریع‌تر از ماه قبل" data-en="28% faster than last month">۲۸٪ سریع‌تر از ماه قبل</p></section><section class="panel insight-card"><div class="panel-header"><div><h2 data-fa="نرخ خطا" data-en="Error rate">نرخ خطا</h2><p data-fa="Timeout و provider errors" data-en="Timeout and provider errors">Timeout و provider errors</p></div><svg class="icon" style="color:var(--red)"><use href="#i-shield"/></svg></div><div class="insight-value">0.8%</div><p data-fa="در محدوده مجاز سیاست سیستم" data-en="Within system policy">در محدوده مجاز سیاست سیستم</p></section></aside></div>
+        </section>
+
+        <!-- Settings -->
+        <section class="view" id="view-settings" data-view="settings" aria-labelledby="settings-title">
+          <div class="page-heading"><div class="page-heading-copy"><div class="eyebrow" data-fa="Control plane" data-en="Control plane">Control plane</div><h1 id="settings-title" data-fa="قواعد سیستم را شما تعیین می‌کنید." data-en="You set the system rules.">قواعد سیستم را شما تعیین می‌کنید.</h1><p class="subtitle" data-fa="امنیت، زبان، ظاهر و سیاست اجرای ایجنت‌ها را از یک نقطه مدیریت کنید." data-en="Manage security, language, appearance and agent execution policy from one place.">امنیت، زبان، ظاهر و سیاست اجرای ایجنت‌ها را از یک نقطه مدیریت کنید.</p></div><div class="page-heading-actions"><span class="pill green"><svg class="icon" style="width:13px;height:13px"><use href="#i-check"/></svg><span data-fa="ذخیره خودکار فعال" data-en="Autosave on">ذخیره خودکار فعال</span></span></div></div>
+          <div class="settings-layout"><section class="panel settings-panel"><div class="settings-section"><h3 data-fa="سیاست همکاری" data-en="Collaboration policy">سیاست همکاری</h3><p data-fa="محدودیت‌های ایمنی برای هر اجرای تیمی." data-en="Safety guardrails for every team run.">محدودیت‌های ایمنی برای هر اجرای تیمی.</p><div class="setting-row"><div class="setting-copy"><strong data-fa="نیاز به تأیید انسانی برای عملیات حساس" data-en="Human approval for sensitive actions">نیاز به تأیید انسانی برای عملیات حساس</strong><small data-fa="هیچ ایجنتی به‌تنهایی اجرای حساس را مجاز نمی‌کند." data-en="No agent can authorize a sensitive action alone.">هیچ ایجنتی به‌تنهایی اجرای حساس را مجاز نمی‌کند.</small></div><button class="switch on" type="button" aria-label="Human approval" aria-pressed="true"></button></div><div class="setting-row"><div class="setting-copy"><strong data-fa="اجرای موازی وظایف مستقل" data-en="Parallel independent tasks">اجرای موازی وظایف مستقل</strong><small data-fa="برای کاهش زمان پاسخ و هزینه." data-en="Reduce latency and spend.">برای کاهش زمان پاسخ و هزینه.</small></div><button class="switch on" type="button" aria-label="Parallel tasks" aria-pressed="true"></button></div><div class="setting-row"><div class="setting-copy"><strong data-fa="توقف خودکار بعد از ۳ دور" data-en="Stop after 3 rounds">توقف خودکار بعد از ۳ دور</strong><small data-fa="محافظ چرخه بی‌نهایت." data-en="Infinite-loop guard.">محافظ چرخه بی‌نهایت.</small></div><button class="switch on" type="button" aria-label="Cycle guard" aria-pressed="true"></button></div></div><div class="settings-section"><h3 data-fa="ظاهر و زبان" data-en="Appearance & language">ظاهر و زبان</h3><p data-fa="محیط را با گردش‌کار خود هماهنگ کنید." data-en="Tune the workspace to your workflow.">محیط را با گردش‌کار خود هماهنگ کنید.</p><div class="setting-row"><div class="setting-copy"><strong data-fa="تم" data-en="Theme">تم</strong><small data-fa="تیره برای تمرکز طولانی." data-en="Dark for focused sessions.">تیره برای تمرکز طولانی.</small></div><div class="theme-options"><button class="theme-option active" type="button" data-theme-choice="dark" aria-label="Dark theme"></button><button class="theme-option" type="button" data-theme-choice="light" aria-label="Light theme"></button></div></div><div class="setting-row"><div class="setting-copy"><strong data-fa="کاهش حرکت" data-en="Reduce motion">کاهش حرکت</strong><small data-fa="برای دسترس‌پذیری و مصرف کمتر." data-en="Accessibility and lower power use.">برای دسترس‌پذیری و مصرف کمتر.</small></div><button class="switch" type="button" aria-label="Reduce motion" aria-pressed="false"></button></div><div class="setting-row"><div class="setting-copy"><strong data-fa="زبان رابط" data-en="Interface language">زبان رابط</strong><small id="language-setting-label" data-fa="فارسی · RTL" data-en="English · LTR">فارسی · RTL</small></div><button class="btn ghost small" type="button" id="settings-language"><span data-fa="تغییر به انگلیسی" data-en="Switch to Persian">تغییر به انگلیسی</span></button></div></div><div class="settings-section"><h3 data-fa="اتصال API Gateway" data-en="API Gateway connection">اتصال API Gateway</h3><p data-fa="کلیدها را در این رابط وارد نکنید؛ Backend مسئول secrets است." data-en="Never enter keys here; the backend owns secrets.">کلیدها را در این رابط وارد نکنید؛ Backend مسئول secrets است.</p><div class="field-group"><label class="field-label" for="api-endpoint" data-fa="نشانی داخلی سرویس" data-en="Internal service URL">نشانی داخلی سرویس</label><input class="text-field" id="api-endpoint" type="url" placeholder="https://api.example.com" autocomplete="off"></div><button class="btn secondary small" type="button" id="save-endpoint"><svg class="icon"><use href="#i-save"/></svg><span data-fa="ذخیره نشانی" data-en="Save URL">ذخیره نشانی</span></button></div></section><aside><section class="connection-card"><span class="connection-icon"><svg class="icon"><use href="#i-shield"/></svg></span><h2 data-fa="امنیت از ابتدا، نه در انتها." data-en="Security from day one.">امنیت از ابتدا، نه در انتها.</h2><p data-fa="توکن‌ها در مرورگر ذخیره نمی‌شوند، داده‌ها بین کاربران جدا هستند و هر اجرای ایجنت شناسه، وضعیت، مدل، زمان و مصرف خودش را دارد." data-en="Tokens never live in the browser. User data stays isolated, and every agent run records its id, status, model, latency and usage.">توکن‌ها در مرورگر ذخیره نمی‌شوند، داده‌ها بین کاربران جدا هستند و هر اجرای ایجنت شناسه، وضعیت، مدل، زمان و مصرف خودش را دارد.</p><button class="btn secondary small" type="button" data-view-target="models"><svg class="icon"><use href="#i-cpu"/></svg><span data-fa="مشاهده Model Center" data-en="Open Model Center">مشاهده Model Center</span></button></section><section class="panel pad" style="margin-top:13px"><div class="panel-header"><div><h2 data-fa="قرارداد خروجی" data-en="Output contract">قرارداد خروجی</h2><p data-fa="برای پردازش و ارزیابی قابل پیش‌بینی." data-en="Predictable processing and evaluation.">برای پردازش و ارزیابی قابل پیش‌بینی.</p></div><svg class="icon" style="color:var(--purple)"><use href="#i-code"/></svg></div><pre style="margin:0;padding:12px;overflow:auto;color:var(--cyan);font:600 .62rem/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.15)">{
+  "agent_id": "researcher",
+  "status": "completed",
+  "confidence": 0.91,
+  "usage": { "tokens": 1240 }
+}</pre></section></aside></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="council-modal" aria-labelledby="modal-title">
+    <div class="modal-header"><div><h2 id="modal-title" data-fa="شورای هوش مصنوعی جدید" data-en="New AI council">شورای هوش مصنوعی جدید</h2><p data-fa="یک درخواست را به تیم تخصصی بسپارید." data-en="Send one request to your specialist team.">یک درخواست را به تیم تخصصی بسپارید.</p></div><button class="close-modal" type="button" id="close-modal" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <form id="council-form"><div class="modal-body"><div class="field-group"><label class="field-label" for="council-request" data-fa="درخواست شما" data-en="Your request">درخواست شما</label><textarea class="text-field" id="council-request" rows="4" required data-placeholder-fa="مثلاً: یک معماری امن برای اپلیکیشن آموزشی طراحی کن..." data-placeholder-en="Example: design a secure architecture for a learning app..." placeholder="مثلاً: یک معماری امن برای اپلیکیشن آموزشی طراحی کن..."></textarea></div><div class="field-group"><span class="field-label" data-fa="حالت همکاری" data-en="Collaboration mode">حالت همکاری</span><div class="mode-cards"><button class="mode-card active" type="button" data-modal-mode="team"><strong data-fa="Team Mode · گروهی" data-en="Team Mode · collaborative">Team Mode · گروهی</strong><small data-fa="ایجنت‌ها خروجی همدیگر را بررسی می‌کنند و Supervisor جمع‌بندی می‌کند." data-en="Agents review one another and the Supervisor synthesizes the result.">ایجنت‌ها خروجی همدیگر را بررسی می‌کنند و Supervisor جمع‌بندی می‌کند.</small></button><button class="mode-card" type="button" data-modal-mode="independent"><strong data-fa="Independent · مستقل" data-en="Independent · separate">Independent · مستقل</strong><small data-fa="هشت پاسخ جدا برای مقایسه مستقیم." data-en="Eight separate responses for direct comparison.">هشت پاسخ جدا برای مقایسه مستقیم.</small></button></div></div></div><div class="modal-footer"><button class="btn ghost" type="button" id="cancel-modal" data-fa="انصراف" data-en="Cancel">انصراف</button><button class="btn" type="submit"><svg class="icon"><use href="#i-play"/></svg><span data-fa="ساخت گردش‌کار" data-en="Build workflow">ساخت گردش‌کار</span></button></div></form>
+  </dialog>
+
+  <dialog id="agent-dialog" class="detail-dialog" aria-labelledby="agent-dialog-title">
+    <div class="modal-header"><div id="agent-detail-content"></div><button class="close-modal" type="button" id="close-agent-modal" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body" id="agent-detail-body"></div>
+    <div class="detail-actions"><button class="btn ghost" type="button" id="close-agent-modal-secondary" data-fa="بستن" data-en="Close">بستن</button><button class="btn" type="button" id="agent-use-btn"><svg class="icon"><use href="#i-spark"/></svg><span data-fa="استفاده در شورای جدید" data-en="Use in new council">استفاده در شورای جدید</span></button></div>
+  </dialog>
+
+  <div class="command-overlay" id="command-overlay" hidden>
+    <div class="command-backdrop" data-close-command></div>
+    <section class="command-panel" role="dialog" aria-modal="true" aria-labelledby="command-title">
+      <div class="command-head"><svg class="icon"><use href="#i-search"/></svg><label id="command-title" class="sr-only" for="command-input" data-fa="مرکز فرمان" data-en="Command center">مرکز فرمان</label><input id="command-input" type="search" autocomplete="off" data-placeholder-fa="جست‌وجوی صفحه، ایجنت یا فرمان..." data-placeholder-en="Search a page, agent or command..." placeholder="جست‌وجوی صفحه، ایجنت یا فرمان..."><span class="command-escape">Esc</span></div>
+      <div class="command-list" id="command-list"></div>
+      <div class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd><span data-fa="انتخاب" data-en="Select">انتخاب</span></span><span><kbd>Enter</kbd><span data-fa="اجرا" data-en="Run">اجرا</span></span></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const AGENTS = [
+        { id: 'researcher', fa: 'Research Agent', en: 'Research Agent', roleFa: 'پژوهش و منابع', roleEn: 'Research & sources', model: 'Gemini 2.5 Pro', icon: 'i-search', color: 'cyan', status: 'ready', progress: 100, latency: '1.2s', quality: 96, budget: '32k' },
+        { id: 'coder', fa: 'Coding Agent', en: 'Coding Agent', roleFa: 'کد و تست', roleEn: 'Code & tests', model: 'Claude Sonnet 4', icon: 'i-code', color: 'purple', status: 'working', progress: 68, latency: '2.8s', quality: 94, budget: '48k' },
+        { id: 'analyst', fa: 'Analysis Agent', en: 'Analysis Agent', roleFa: 'داده و الگوها', roleEn: 'Data & patterns', model: 'GPT-5.1', icon: 'i-chart', color: 'orange', status: 'ready', progress: 100, latency: '1.7s', quality: 95, budget: '28k' },
+        { id: 'writer', fa: 'Writer Agent', en: 'Writer Agent', roleFa: 'محتوا و لحن', roleEn: 'Content & voice', model: 'GPT-5.1', icon: 'i-pen', color: 'green', status: 'queued', progress: 36, latency: '—', quality: 92, budget: '24k' },
+        { id: 'critic', fa: 'Critic Agent', en: 'Critic Agent', roleFa: 'نقد و تناقض', roleEn: 'Review & conflicts', model: 'DeepSeek V3', icon: 'i-scale', color: 'cyan', status: 'review', progress: 82, latency: '3.1s', quality: 93, budget: '26k' },
+        { id: 'reasoner', fa: 'Reasoning Agent', en: 'Reasoning Agent', roleFa: 'راه‌حل و منطق', roleEn: 'Logic & alternatives', model: 'Gemini 2.5 Pro', icon: 'i-brain', color: 'purple', status: 'ready', progress: 100, latency: '1.9s', quality: 97, budget: '36k' },
+        { id: 'designer', fa: 'Design Agent', en: 'Design Agent', roleFa: 'UI و تجربه کاربر', roleEn: 'UI & user experience', model: 'Claude Sonnet 4', icon: 'i-layout', color: 'orange', status: 'queued', progress: 12, latency: '—', quality: 91, budget: '22k' },
+        { id: 'quality', fa: 'Quality Agent', en: 'Quality Agent', roleFa: 'کنترل نهایی', roleEn: 'Final quality gate', model: 'GPT-5.1', icon: 'i-quality', color: 'green', status: 'ready', progress: 100, latency: '1.4s', quality: 98, budget: '20k' }
+      ];
+
+      const VIEW_META = {
+        dashboard: { fa: 'داشبورد', en: 'Dashboard' }, chat: { fa: 'AI Chat', en: 'AI Chat' }, workspace: { fa: 'فضای کار ایجنت‌ها', en: 'Agent workspace' }, compare: { fa: 'مقایسه پاسخ‌ها', en: 'Compare responses' }, models: { fa: 'مرکز مدل‌ها', en: 'Model center' }, memory: { fa: 'حافظه', en: 'Memory' }, projects: { fa: 'پروژه‌ها', en: 'Projects' }, analytics: { fa: 'تحلیل‌ها', en: 'Analytics' }, settings: { fa: 'تنظیمات', en: 'Settings' }
+      };
+
+      const state = {
+        lang: localStorage.getItem('ata-ai-lang') || 'fa',
+        theme: localStorage.getItem('ata-ai-theme') || 'dark',
+        view: 'dashboard',
+        mode: 'team',
+        modalMode: 'team',
+        selectedAgents: new Set(AGENTS.map(agent => agent.id)),
+        compareAgent: 'researcher',
+        runActive: false,
+        runTimer: null,
+        runIndex: 0,
+        apiEndpoint: localStorage.getItem('ata-api-endpoint') || ''
+      };
+
+      const $ = selector => document.querySelector(selector);
+      const $$ = selector => Array.from(document.querySelectorAll(selector));
+      const icon = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"></use></svg>`;
+      const current = (fa, en) => state.lang === 'fa' ? fa : en;
+      const escapeHtml = value => String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+
+      const COMMAND_DEFS = [
+        { id: 'dashboard', type: 'navigate', icon: 'i-grid', fa: 'باز کردن داشبورد', en: 'Open dashboard', hintFa: 'نمای کلی سیستم', hintEn: 'System overview' },
+        { id: 'chat', type: 'navigate', icon: 'i-chat', fa: 'رفتن به AI Chat', en: 'Go to AI Chat', hintFa: 'گفت‌وگو با تیم', hintEn: 'Talk to the team' },
+        { id: 'workspace', type: 'navigate', icon: 'i-network', fa: 'باز کردن کنترل‌خانه', en: 'Open control room', hintFa: 'Live Agent Monitor', hintEn: 'Live Agent Monitor' },
+        { id: 'compare', type: 'navigate', icon: 'i-compare', fa: 'مقایسه پاسخ‌ها', en: 'Compare responses', hintFa: 'ارزیابی هشت خروجی', hintEn: 'Evaluate eight outputs' },
+        { id: 'models', type: 'navigate', icon: 'i-cpu', fa: 'مرکز مدل‌ها', en: 'Model center', hintFa: 'Provider و مسیریابی نقش‌ها', hintEn: 'Providers and role routing' },
+        { id: 'new-council', type: 'action', icon: 'i-spark', fa: 'شروع شورای جدید', en: 'Start new council', hintFa: 'ساخت یک گردش‌کار', hintEn: 'Build a workflow' },
+        { id: 'run-preview', type: 'action', icon: 'i-play', fa: 'اجرای Preview', en: 'Run preview', hintFa: 'به‌روزرسانی محلی وضعیت ایجنت‌ها', hintEn: 'Update local agent states' },
+        { id: 'toggle-theme', type: 'action', icon: 'i-moon', fa: 'تغییر تم', en: 'Toggle theme', hintFa: 'تیره / روشن', hintEn: 'Dark / light' },
+        { id: 'toggle-language', type: 'action', icon: 'i-globe', fa: 'تغییر زبان رابط', en: 'Switch interface language', hintFa: 'فارسی / English', hintEn: 'Persian / English' }
+      ];
+      let commandIndex = 0;
+      let activeAgentId = null;
+
+      function setLanguage(lang) {
+        state.lang = lang;
+        localStorage.setItem('ata-ai-lang', lang);
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        $$('[data-fa][data-en]').forEach(element => { element.textContent = element.dataset[lang]; });
+        $$('[data-placeholder-fa][data-placeholder-en]').forEach(element => { element.placeholder = element.dataset[`placeholder${lang === 'fa' ? 'Fa' : 'En'}`]; });
+        $('#language-toggle').textContent = lang === 'fa' ? 'EN' : 'فا';
+        const languageSetting = $('#language-setting-label');
+        if (languageSetting) languageSetting.textContent = lang === 'fa' ? 'فارسی · RTL' : 'English · LTR';
+        const settingsLanguage = $('#settings-language span');
+        if (settingsLanguage) settingsLanguage.textContent = lang === 'fa' ? 'تغییر به انگلیسی' : 'Switch to Persian';
+        renderAll();
+        updateViewMeta();
+      }
+
+      function setTheme(theme) {
+        state.theme = theme;
+        localStorage.setItem('ata-ai-theme', theme);
+        document.documentElement.dataset.theme = theme;
+        $('#theme-icon').innerHTML = `<use href="#${theme === 'dark' ? 'i-sun' : 'i-moon'}"></use>`;
+        $$('[data-theme-choice]').forEach(button => button.classList.toggle('active', button.dataset.themeChoice === theme));
+      }
+
+      function renderCommands(query = '') {
+        const target = $('#command-list');
+        if (!target) return;
+        const needle = query.trim().toLocaleLowerCase();
+        const matches = COMMAND_DEFS.filter(command => !needle || [command.fa, command.en, command.hintFa, command.hintEn].join(' ').toLocaleLowerCase().includes(needle));
+        commandIndex = 0;
+        target.innerHTML = matches.length ? `<div class="command-group-label">${escapeHtml(current('دسترسی سریع', 'Quick access'))}</div>${matches.map((command, index) => `<button class="command-item ${index === 0 ? 'active' : ''}" type="button" data-command="${command.id}"><span class="command-icon">${icon(command.icon)}</span><span class="command-item-copy"><strong>${escapeHtml(current(command.fa, command.en))}</strong><small>${escapeHtml(current(command.hintFa, command.hintEn))}</small></span>${index === 0 ? '<span class="command-key">↵</span>' : ''}</button>`).join('')}` : `<div class="empty" style="padding:32px 15px"><svg class="icon" style="width:28px;height:28px;color:var(--muted-2)"><use href="#i-search"/></svg><p style="margin:8px 0 0;font-size:.7rem">${escapeHtml(current('فرمانی پیدا نشد', 'No command found'))}</p></div>`;
+      }
+
+      function openCommandPalette() {
+        const overlay = $('#command-overlay');
+        if (!overlay) return;
+        overlay.hidden = false;
+        renderCommands('');
+        const input = $('#command-input');
+        input.value = '';
+        input.focus();
+      }
+
+      function closeCommandPalette() {
+        const overlay = $('#command-overlay');
+        if (overlay) overlay.hidden = true;
+      }
+
+      function executeCommand(id) {
+        closeCommandPalette();
+        if (VIEW_META[id]) { showView(id); return; }
+        if (id === 'new-council') { openCouncilModal(); return; }
+        if (id === 'run-preview') { showView('workspace'); setTimeout(runWorkflow, 120); return; }
+        if (id === 'toggle-theme') { setTheme(state.theme === 'dark' ? 'light' : 'dark'); showToast(current('تم تغییر کرد', 'Theme changed')); return; }
+        if (id === 'toggle-language') { setLanguage(state.lang === 'fa' ? 'en' : 'fa'); openCommandPalette(); return; }
+      }
+
+      function updateCommandSelection() {
+        const items = $$('#command-list .command-item');
+        items.forEach((item, index) => item.classList.toggle('active', index === commandIndex));
+        items[commandIndex]?.scrollIntoView({ block: 'nearest' });
+      }
+
+      function openAgentDialog(agentId) {
+        const agent = AGENTS.find(item => item.id === agentId);
+        if (!agent) return;
+        activeAgentId = agentId;
+        $('#agent-detail-content').innerHTML = `<div class="detail-header"><span class="agent-icon" style="--agent-color:var(--${agent.color});--agent-tint:rgba(${agent.color === 'cyan' ? '121,245,229' : agent.color === 'purple' ? '170,155,255' : agent.color === 'orange' ? '255,191,121' : '98,220,170'},.10)">${icon(agent.icon)}</span><div><strong id="agent-dialog-title">${escapeHtml(agent[state.lang])}</strong><small>${escapeHtml(current(agent.roleFa, agent.roleEn))} · ${escapeHtml(agent.model)}</small></div><span class="pill ${agent.status === 'working' ? 'cyan' : agent.status === 'review' ? 'orange' : 'green'} detail-status"><i class="status-dot" style="display:inline-block;width:5px;height:5px;margin-inline-end:4px;background:currentColor;border-radius:50%"></i>${escapeHtml(statusLabel(agent.status))}</span></div>`;
+        $('#agent-detail-body').innerHTML = `<div class="detail-grid"><div class="detail-kpi"><span data-fa="زمان پاسخ" data-en="Latency">${current('زمان پاسخ', 'Latency')}</span><strong>${escapeHtml(agent.latency)}</strong></div><div class="detail-kpi"><span data-fa="کیفیت خروجی" data-en="Quality">${current('کیفیت خروجی', 'Quality')}</span><strong style="color:var(--green)">${agent.quality}/100</strong></div><div class="detail-kpi"><span data-fa="بودجه توکن" data-en="Token budget">${current('بودجه توکن', 'Token budget')}</span><strong>${escapeHtml(agent.budget)}</strong></div></div><div class="detail-contract"><div class="detail-contract-head"><strong>${escapeHtml(current('قرارداد خروجی ساختاریافته', 'Structured output contract'))}</strong><span>${escapeHtml(current('قابل ارزیابی', 'Evaluable'))}</span></div><pre>{
+  "agent_id": "${agent.id}",
+  "status": "${agent.status === 'ready' ? 'ready' : 'working'}",
+  "confidence": 0.91,
+  "warnings": []
+}</pre></div>`;
+        const dialog = $('#agent-dialog');
+        if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+      }
+
+      function closeAgentDialog() {
+        const dialog = $('#agent-dialog');
+        if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
+        activeAgentId = null;
+      }
+
+      function showView(view) {
+        if (!VIEW_META[view]) return;
+        state.view = view;
+        $$('.view').forEach(section => section.classList.toggle('active', section.dataset.view === view));
+        $$('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.viewTarget === view));
+        updateViewMeta();
+        closeMobileNav();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateViewMeta() {
+        const meta = VIEW_META[state.view];
+        const currentCrumb = $('#crumb-current');
+        currentCrumb.textContent = meta[state.lang];
+        currentCrumb.dataset.fa = meta.fa;
+        currentCrumb.dataset.en = meta.en;
+      }
+
+      function statusLabel(status) {
+        const labels = { ready: ['آماده', 'Ready'], working: ['در حال اجرا', 'Working'], review: ['در حال نقد', 'Reviewing'], queued: ['در صف', 'Queued'], completed: ['تکمیل شد', 'Completed'] };
+        return current(...(labels[status] || labels.ready));
+      }
+
+      function renderMonitor() {
+        const target = $('#agent-monitor');
+        if (!target) return;
+        target.innerHTML = AGENTS.map(agent => `
+          <button class="agent-row" type="button" data-agent-detail="${agent.id}" aria-label="${escapeHtml(agent[state.lang])}">
+            <span class="agent-identity"><span class="agent-icon" style="--agent-color:var(--${agent.color});--agent-tint:rgba(${agent.color === 'cyan' ? '121,245,229' : agent.color === 'purple' ? '170,155,255' : agent.color === 'orange' ? '255,191,121' : '98,220,170'},.10)">${icon(agent.icon)}</span><span><strong>${escapeHtml(agent[state.lang])}</strong><small>${escapeHtml(current(agent.roleFa, agent.roleEn))}</small></span></span>
+            <span class="agent-model">${escapeHtml(agent.model)}</span>
+            <span class="agent-progress"><span class="progress"><span style="width:${agent.progress}%"></span></span><span class="progress-label">${agent.progress}%</span></span>
+            <span class="status-cell ${agent.status}"><i class="status-dot"></i>${escapeHtml(statusLabel(agent.status))}</span>
+          </button>`).join('');
+      }
+
+      function renderRoster() {
+        const target = $('#agent-roster');
+        if (!target) return;
+        target.innerHTML = AGENTS.map(agent => `<button class="roster-card" type="button" data-agent-detail="${agent.id}" aria-label="${escapeHtml(agent[state.lang])}"><span class="agent-icon" style="--agent-color:var(--${agent.color});--agent-tint:rgba(${agent.color === 'cyan' ? '121,245,229' : agent.color === 'purple' ? '170,155,255' : agent.color === 'orange' ? '255,191,121' : '98,220,170'},.10)">${icon(agent.icon)}</span><span class="roster-card-copy"><strong>${escapeHtml(agent[state.lang].replace(' Agent', ''))}</strong><small>${escapeHtml(agent.model)}</small></span><span class="roster-quality">${agent.quality}</span><i class="roster-status ${agent.status}"></i></button>`).join('');
+      }
+
+      function renderWorkflowSteps() {
+        const target = $('#dashboard-workflow-steps');
+        if (!target) return;
+        const steps = [
+          ['done', 'i-search', ['پژوهشگر منابع را جمع‌آوری کرد', 'Researcher collected sources']],
+          ['done', 'i-code', ['کدنویس و تحلیلگر خروجی ساختند', 'Coder and analyst built outputs']],
+          ['current', 'i-scale', ['Critic در حال بررسی تناقض‌هاست', 'Critic is reviewing conflicts']],
+          ['', 'i-quality', ['Quality Gate منتظر ورودی است', 'Quality Gate is awaiting input']]
+        ];
+        target.innerHTML = steps.map(step => `<div class="workflow-step ${step[0]}"><span class="step-dot">${icon(step[1])}</span><span class="step-copy"><strong>${escapeHtml(current(step[2][0], step[2][1]))}</strong><small>${escapeHtml(step[0] === 'done' ? current('تکمیل شده', 'Completed') : step[0] === 'current' ? current('اکنون', 'Now') : current('بعدی', 'Next'))}</small></span></div>`).join('');
+      }
+
+      function renderAgentSelector() {
+        const target = $('#agent-selector');
+        if (!target) return;
+        target.innerHTML = AGENTS.map(agent => `<button class="agent-select ${state.selectedAgents.has(agent.id) ? 'selected' : ''}" type="button" data-select-agent="${agent.id}"><span class="agent-icon" style="--agent-color:var(--${agent.color});width:24px;height:24px;border-radius:8px">${icon(agent.icon)}</span><span>${escapeHtml(agent[state.lang])}</span><span class="select-mark">${icon('i-check')}</span></button>`).join('');
+        $('#selected-count').textContent = state.selectedAgents.size.toLocaleString(state.lang === 'fa' ? 'fa-IR' : 'en-US');
+        const allSelected = state.selectedAgents.size === AGENTS.length;
+        const toggle = $('#toggle-all-agents');
+        if (toggle) toggle.textContent = current(allSelected ? 'حذف انتخاب همه' : 'انتخاب همه', allSelected ? 'Deselect all' : 'Select all');
+        const estimated = Math.max(.12, state.selectedAgents.size * .08 + (state.mode === 'team' ? .18 : .05));
+        $('#estimate-cost').textContent = `$${estimated.toFixed(2)} – $${(estimated * 2.05).toFixed(2)}`;
+      }
+
+      function renderPipeline() {
+        const target = $('#pipeline');
+        if (!target) return;
+        const buckets = [
+          { title: current('ورودی و برنامه‌ریزی', 'Plan & route'), icon: 'i-brain', ids: ['supervisor'] },
+          { title: current('کار مستقل', 'Independent work'), icon: 'i-spark', ids: ['researcher', 'coder', 'analyst', 'writer'] },
+          { title: current('بازبینی همکاران', 'Peer review'), icon: 'i-scale', ids: ['critic', 'reasoner'] },
+          { title: current('تأیید نهایی', 'Final gate'), icon: 'i-quality', ids: ['designer', 'quality'] }
+        ];
+        target.innerHTML = buckets.map(bucket => `<div class="pipeline-column"><div class="pipeline-column-head"><span>${escapeHtml(bucket.title)}</span><span>${icon(bucket.icon)}</span></div>${bucket.ids.map(id => {
+          if (id === 'supervisor') return `<div class="pipeline-card completed"><span class="agent-icon" style="--agent-color:var(--cyan);--agent-tint:rgba(121,245,229,.10)">${icon('i-brain')}</span><span class="pipeline-card-copy"><strong>Ata Supervisor</strong><small>${escapeHtml(current('تقسیم وظایف', 'Task routing'))}</small></span><i class="status-dot"></i></div>`;
+          const agent = AGENTS.find(item => item.id === id);
+          return `<div class="pipeline-card ${agent.status}"><span class="agent-icon" style="--agent-color:var(--${agent.color});--agent-tint:rgba(${agent.color === 'cyan' ? '121,245,229' : agent.color === 'purple' ? '170,155,255' : agent.color === 'orange' ? '255,191,121' : '98,220,170'},.10)">${icon(agent.icon)}</span><span class="pipeline-card-copy"><strong>${escapeHtml(agent[state.lang])}</strong><small>${escapeHtml(statusLabel(agent.status))}</small></span><i class="status-dot"></i></div>`;
+        }).join('')}</div>`).join('');
+        const working = AGENTS.find(agent => agent.status === 'working' || agent.status === 'review');
+        $('#workflow-progress-label').textContent = working ? current(`${working.fa.replace(' Agent', '')} در حال آماده‌سازی خروجی`, `${working.en.replace(' Agent', '')} is preparing output`) : current('گردش‌کار آماده اجراست', 'Workflow is ready to run');
+      }
+
+      function renderEvents() {
+        const target = $('#event-log');
+        if (!target) return;
+        const events = [
+          ['10:43:18', 'i-quality', ['Quality Agent policy loaded', 'سیاست کنترل کیفیت بارگذاری شد']],
+          ['10:43:14', 'i-scale', ['Critic flagged 3 claims for sources', 'Critic سه ادعا را برای منبع‌گذاری علامت زد']],
+          ['10:42:51', 'i-chart', ['Analysis Agent returned structured output', 'Analysis Agent خروجی ساختاریافته برگرداند']],
+          ['10:42:32', 'i-code', ['Coding Agent started in parallel', 'Coding Agent به‌صورت موازی شروع شد']],
+          ['10:42:06', 'i-brain', ['Supervisor routed the request', 'Supervisor درخواست را مسیریابی کرد']]
+        ];
+        target.innerHTML = events.map(event => `<div class="event"><time>${event[0]}</time><span class="event-marker">${icon(event[1])}</span><span><strong>${escapeHtml(current(event[2][1], event[2][0]))}</strong><p>${escapeHtml(current('شناسه رویداد · قابل ردیابی', 'Event id · traceable'))}</p></span></div>`).join('');
+      }
+
+      function renderCompareList() {
+        const target = $('#compare-agent-list');
+        if (!target) return;
+        target.innerHTML = AGENTS.map(agent => `<button class="compare-agent ${state.compareAgent === agent.id ? 'active' : ''}" type="button" data-compare-agent="${agent.id}"><span class="agent-icon" style="--agent-color:var(--${agent.color});width:27px;height:27px;border-radius:8px">${icon(agent.icon)}</span><span>${escapeHtml(agent[state.lang].replace(' Agent', ''))}</span><small>${agent.quality}</small></button>`).join('');
+        renderResponse();
+      }
+
+      function renderResponse() {
+        const target = $('#response-panel');
+        if (!target) return;
+        const agent = AGENTS.find(item => item.id === state.compareAgent) || AGENTS[0];
+        const content = {
+          researcher: { titleFa: 'نقشه شواهد و منابع', titleEn: 'Evidence and source map', bodyFa: 'برای تصمیم‌گیری قابل اتکا، مسئله به سه محور تقسیم شد: نیاز کاربر، محدودیت فنی و ریسک اجرایی. منابع اولیه با برچسب اطمینان ثبت شده‌اند و مواردی که نیاز به بررسی انسانی دارند از نتیجه جدا شده‌اند.', bodyEn: 'For a reliable decision, the problem was split into user needs, technical constraints and execution risk. Primary sources are labelled by confidence, with human-review items separated from the result.', tags: ['17 sources', 'Confidence 0.91'] },
+          coder: { titleFa: 'معماری ماژولار و تست‌پذیر', titleEn: 'Modular, testable architecture', bodyFa: 'پیشنهاد کدنویسی، یک مرز روشن بین API Gateway، Orchestrator و Adapterهای مدل ایجاد می‌کند. هر اجرای ایجنت شناسه مستقل دارد و شکست Provider باعث توقف کنترل‌شده کل گردش‌کار می‌شود.', bodyEn: 'The coding proposal draws a clear boundary between the API Gateway, Orchestrator and model adapters. Each agent run gets an independent id, so a provider failure can degrade gracefully.', tags: ['3 test plans', '2 fallback paths'] },
+          analyst: { titleFa: 'مدل تصمیم با معیارهای قابل اندازه‌گیری', titleEn: 'Measurable decision model', bodyFa: 'به‌جای جمع‌زدن نظرها، امتیاز کیفیت با وزن‌دهی به کامل‌بودن، منبع‌پذیری و انطباق با درخواست محاسبه می‌شود. توافق ایجنت‌ها فقط یک سیگنال است، نه احتمال صحت.', bodyEn: 'Instead of voting, quality is weighted across completeness, sourceability and request alignment. Agent agreement is only a signal, not a probability of truth.', tags: ['Score 95/100', 'No unsupported claims'] },
+          writer: { titleFa: 'روایت نهایی با لحن یکدست', titleEn: 'A consistent final narrative', bodyFa: 'خروجی با ساختار مسئله، پیشنهاد، محدودیت‌ها و گام بعدی نوشته می‌شود تا برای استفاده مستقیم آماده باشد؛ بدون حذف هشدارها و عدم‌قطعیت‌ها.', bodyEn: 'The output follows problem, proposal, constraints and next steps so it is ready to use without hiding warnings or uncertainty.', tags: ['Persian + English', 'Ready to edit'] },
+          critic: { titleFa: 'سه نقطه نیازمند اصلاح', titleEn: 'Three points need revision', bodyFa: 'دو ادعا منبع کافی ندارند و یک فرض درباره هزینه نیازمند داده واقعی Provider است. پیشنهاد: خروجی را با برچسب هشدار منتشر کنید و قبل از تصمیم نهایی، این سه مورد را دوباره اجرا کنید.', bodyEn: 'Two claims lack sufficient sources and one cost assumption needs real provider data. Publish with warnings and re-run these three items before a final decision.', tags: ['3 warnings', 'Revision requested'] },
+          reasoner: { titleFa: 'مقایسه مسیرهای جایگزین', titleEn: 'Alternative paths compared', bodyFa: 'مسیر کم‌هزینه سریع‌تر است اما پوشش منابع کمتری دارد. مسیر دقیق‌تر با اجرای موازی و یک دور نقد اضافه، کیفیت را بالا می‌برد و باید با سقف بودجه کاربر انتخاب شود.', bodyEn: 'The lower-cost path is faster but covers fewer sources. A deeper path with parallel work and one extra review improves quality and should respect the user budget.', tags: ['2 alternatives', 'Trade-off mapped'] },
+          designer: { titleFa: 'تجربه کاربری با مرکز کنترل روشن', titleEn: 'A clear control-room UX', bodyFa: 'کاربر باید در هر لحظه بداند چه کسی در حال کار است، چرا اجرا ادامه دارد و چه چیزی نیازمند تأیید اوست. وضعیت، منبع و هزینه باید کنار نتیجه دیده شوند.', bodyEn: 'Users should always know who is working, why the run continues and what needs approval. Status, sources and cost belong beside the result.', tags: ['RTL ready', 'Accessible states'] },
+          quality: { titleFa: 'دروازه کیفیت: تأیید مشروط', titleEn: 'Quality gate: conditional approval', bodyFa: 'پاسخ از نظر ساختار کامل است، اما به دلیل سه هشدار منبعی، تأیید نهایی مشروط پیشنهاد می‌شود. امتیاز ۹۸.۴ نشان‌دهنده کیفیت فرآیند است، نه احتمال آماری صحت.', bodyEn: 'The response is structurally complete, but three source warnings make a conditional approval appropriate. The 98.4 score reflects process quality, not statistical truth.', tags: ['98.4 quality', 'Conditional pass'] }
+        }[agent.id];
+        target.innerHTML = `<div class="response-head"><div class="response-author"><span class="agent-icon" style="--agent-color:var(--${agent.color});--agent-tint:rgba(${agent.color === 'cyan' ? '121,245,229' : agent.color === 'purple' ? '170,155,255' : agent.color === 'orange' ? '255,191,121' : '98,220,170'},.10)">${icon(agent.icon)}</span><div><strong>${escapeHtml(agent[state.lang])}</strong><small>${escapeHtml(agent.model)} · ${escapeHtml(current(agent.roleFa, agent.roleEn))}</small></div></div><div class="score-badge"><strong>${agent.quality}</strong><small data-fa="امتیاز کیفیت" data-en="quality score">${current('امتیاز کیفیت', 'quality score')}</small></div></div><div class="response-body"><h3>${escapeHtml(current(content.titleFa, content.titleEn))}</h3><p>${escapeHtml(current(content.bodyFa, content.bodyEn))}</p><ul><li>${escapeHtml(current('ورودی استاندارد دریافت شد', 'Standard input received'))}</li><li>${escapeHtml(current('خروجی قابل ارزیابی تولید شد', 'Evaluable output produced'))}</li><li>${escapeHtml(current('هشدارها از نتیجه جدا نگه داشته شدند', 'Warnings kept separate from the result'))}</li></ul></div><div class="response-footer">${content.tags.map((tag, index) => `<span class="pill ${index ? 'purple' : 'cyan'}">${escapeHtml(tag)}</span>`).join('')}<button class="btn ghost small" type="button" id="copy-response"><svg class="icon"><use href="#i-file"/></svg><span data-fa="کپی خروجی" data-en="Copy output">${current('کپی خروجی', 'Copy output')}</span></button></div>`;
+        $('#copy-response')?.addEventListener('click', () => { navigator.clipboard?.writeText(current(content.bodyFa, content.bodyEn)); showToast(current('خروجی در کلیپ‌بورد کپی شد', 'Output copied to clipboard')); });
+      }
+
+      function renderRoutingRows() {
+        const target = $('#routing-rows');
+        if (!target) return;
+        target.innerHTML = AGENTS.map(agent => `<tr><td><strong>${escapeHtml(agent[state.lang])}</strong><br><span class="muted">${escapeHtml(current(agent.roleFa, agent.roleEn))}</span></td><td>${escapeHtml(agent.model)}</td><td>${agent.id === 'researcher' || agent.id === 'reasoner' ? 'GPT-5.1' : 'Gemini Flash'}</td><td class="number">${agent.budget}</td><td><span class="pill ${agent.status === 'queued' ? '' : 'green'}">${escapeHtml(statusLabel(agent.status))}</span></td></tr>`).join('');
+      }
+
+      function renderAll() {
+        renderMonitor(); renderRoster(); renderWorkflowSteps(); renderAgentSelector(); renderPipeline(); renderEvents(); renderCompareList(); renderRoutingRows();
+      }
+
+      function updateRunProgress() {
+        const percent = Math.min(100, Math.round((state.runIndex / AGENTS.length) * 100));
+        const bar = $('#workflow-progress-bar');
+        if (bar) bar.style.width = `${Math.max(8, percent)}%`;
+        const sub = $('#workflow-progress-sub');
+        if (sub) sub.textContent = state.runActive ? current(`دور ۲ از ۳ · ${state.runIndex} از ۸ نقش`, `Round 2 of 3 · ${state.runIndex} of 8 roles`) : current('اجرا آماده شروع است', 'Run is ready to start');
+      }
+
+      function runWorkflow() {
+        if (state.runTimer) clearInterval(state.runTimer);
+        state.runActive = true; state.runIndex = 0;
+        AGENTS.forEach((agent, index) => { agent.status = index < 2 ? 'working' : index < 5 ? 'queued' : 'ready'; agent.progress = index < 2 ? 14 + index * 12 : index < 5 ? 5 : 100; });
+        $('#chat-status').textContent = current('Team Mode · اجرای شورا در حال انجام', 'Team Mode · council is running');
+        $('#run-chat-btn').disabled = true;
+        $('#workspace-run-btn').disabled = true;
+        $('#cancel-run').disabled = false;
+        $('#workflow-progress-label').textContent = current('Ata Supervisor در حال هماهنگی ایجنت‌ها', 'Ata Supervisor is coordinating agents');
+        renderAll(); updateRunProgress();
+        const sequence = ['researcher', 'analyst', 'coder', 'writer', 'critic', 'reasoner', 'designer', 'quality'];
+        state.runTimer = setInterval(() => {
+          if (state.runIndex > 0) {
+            const previous = AGENTS.find(agent => agent.id === sequence[state.runIndex - 1]);
+            if (previous) { previous.status = state.runIndex >= 5 ? 'review' : 'completed'; previous.progress = 100; }
+          }
+          if (state.runIndex < sequence.length) {
+            const active = AGENTS.find(agent => agent.id === sequence[state.runIndex]);
+            if (active) { active.status = state.runIndex >= 4 ? 'review' : 'working'; active.progress = Math.min(95, 35 + state.runIndex * 8); }
+            state.runIndex += 1;
+            renderAll(); updateRunProgress();
+          } else {
+            clearInterval(state.runTimer); state.runTimer = null; state.runActive = false;
+            AGENTS.forEach(agent => { agent.status = 'completed'; agent.progress = 100; });
+            $('#chat-status').textContent = current('Team Mode · خروجی یکپارچه آماده است', 'Team Mode · unified output ready');
+            $('#run-chat-btn').disabled = false; $('#workspace-run-btn').disabled = false;
+            $('#workflow-progress-label').textContent = current('کنترل کیفیت با موفقیت تکمیل شد', 'Quality gate completed successfully');
+            renderAll(); updateRunProgress();
+            showToast(current('پیش‌نمایش گردش‌کار تکمیل شد · برای اجرای واقعی Backend را وصل کنید', 'Workflow preview completed · connect the backend for live execution'));
+          }
+        }, 650);
+        showToast(current('پیش‌نمایش گردش‌کار شروع شد؛ وضعیت نقش‌ها به‌صورت محلی به‌روزرسانی می‌شود', 'Workflow preview started; role status is updating locally'));
+      }
+
+      function stopWorkflow() {
+        if (state.runTimer) clearInterval(state.runTimer);
+        state.runTimer = null; state.runActive = false;
+        AGENTS.forEach(agent => { if (agent.status === 'working' || agent.status === 'review' || agent.status === 'queued') agent.status = 'ready'; });
+        $('#run-chat-btn').disabled = false; $('#workspace-run-btn').disabled = false; $('#cancel-run').disabled = false;
+        $('#chat-status').textContent = current('Team Mode · اجرا متوقف شد', 'Team Mode · run stopped');
+        $('#workflow-progress-label').textContent = current('اجرا متوقف شد؛ می‌توانید دوباره شروع کنید', 'Run stopped; you can start again');
+        renderAll(); updateRunProgress(); showToast(current('اجرای فعلی متوقف شد', 'Current run stopped'));
+      }
+
+      function appendMessage(text, type) {
+        const messages = $('#chat-messages');
+        const wrapper = document.createElement('div');
+        wrapper.className = `message ${type}`;
+        wrapper.innerHTML = `<span class="message-avatar">${icon(type === 'user' ? 'i-grid' : 'i-brain')}</span><div class="message-body"><div class="message-meta"><span>${escapeHtml(type === 'user' ? current('شما', 'You') : current('Ata Supervisor · پیش‌نمایش', 'Ata Supervisor · preview'))}</span><time>${new Date().toLocaleTimeString(state.lang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</time></div><div class="message-bubble">${escapeHtml(text)}</div></div>`;
+        messages.appendChild(wrapper); messages.scrollTop = messages.scrollHeight;
+      }
+
+      function sendMessage() {
+        const input = $('#chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        appendMessage(text, 'user'); input.value = '';
+        setTimeout(() => { appendMessage(current('این رابط در حالت Preview است. درخواست شما ثبت شد و پس از اتصال FastAPI / Model Gateway به اجرای واقعی هشت ایجنت ارسال می‌شود.', 'This interface is in Preview mode. Your request is captured and will be sent to the eight-agent runtime once FastAPI / Model Gateway is connected.'), 'assistant'); }, 350);
+      }
+
+      function showToast(message) {
+        const toast = $('#toast'); toast.textContent = message; toast.classList.add('show');
+        clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove('show'), 3100);
+      }
+
+      function openCouncilModal() {
+        const modal = $('#council-modal');
+        if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+        $('#council-request').focus();
+      }
+      function closeCouncilModal() { const modal = $('#council-modal'); if (typeof modal.close === 'function') modal.close(); else modal.removeAttribute('open'); }
+      function closeMobileNav() { $('#sidebar').classList.remove('open'); $('#sidebar-scrim').classList.remove('show'); }
+
+      document.addEventListener('click', event => {
+        const nav = event.target.closest('[data-view-target]');
+        if (nav) { event.preventDefault(); showView(nav.dataset.viewTarget); return; }
+        const selected = event.target.closest('[data-select-agent]');
+        if (selected) { const id = selected.dataset.selectAgent; state.selectedAgents.has(id) ? state.selectedAgents.delete(id) : state.selectedAgents.add(id); renderAgentSelector(); return; }
+        const compare = event.target.closest('[data-compare-agent]');
+        if (compare) { state.compareAgent = compare.dataset.compareAgent; renderCompareList(); return; }
+        const mode = event.target.closest('[data-mode]');
+        if (mode) { state.mode = mode.dataset.mode; $$('#chat-mode button').forEach(button => button.classList.toggle('active', button.dataset.mode === state.mode)); $('#chat-status').textContent = current(state.mode === 'team' ? 'Team Mode · ۸ ایجنت آماده' : 'Independent · پاسخ‌های جداگانه', state.mode === 'team' ? 'Team Mode · 8 agents ready' : 'Independent · separate outputs'); renderAgentSelector(); return; }
+        const workflowMode = event.target.closest('[data-workflow-mode]');
+        if (workflowMode) { $$('#view-workspace [data-workflow-mode]').forEach(button => button.classList.toggle('active', button.dataset.workflowMode === workflowMode.dataset.workflowMode)); showToast(current(workflowMode.dataset.workflowMode === 'team' ? 'حالت گروهی انتخاب شد' : 'حالت مستقل انتخاب شد', workflowMode.dataset.workflowMode === 'team' ? 'Team mode selected' : 'Independent mode selected')); return; }
+        const modalMode = event.target.closest('[data-modal-mode]');
+        if (modalMode) { state.modalMode = modalMode.dataset.modalMode; $$('[data-modal-mode]').forEach(button => button.classList.toggle('active', button.dataset.modalMode === state.modalMode)); return; }
+        const theme = event.target.closest('[data-theme-choice]');
+        if (theme) { setTheme(theme.dataset.themeChoice); return; }
+        const agentDetail = event.target.closest('[data-agent-detail]');
+        if (agentDetail) { openAgentDialog(agentDetail.dataset.agentDetail); return; }
+        const command = event.target.closest('[data-command]');
+        if (command) { executeCommand(command.dataset.command); return; }
+        if (event.target.closest('[data-close-command]')) { closeCommandPalette(); return; }
+        const provider = event.target.closest('.connect-btn');
+        if (provider) { showView('settings'); showToast(current('برای اتصال امن، نشانی Backend را تنظیم کنید؛ کلیدها در مرورگر وارد نمی‌شوند.', 'Set the backend URL for a secure connection; keys never enter the browser.')); return; }
+        const toggle = event.target.closest('.switch');
+        if (toggle) { toggle.classList.toggle('on'); toggle.setAttribute('aria-pressed', toggle.classList.contains('on') ? 'true' : 'false'); showToast(current(toggle.classList.contains('on') ? 'تنظیم فعال شد' : 'تنظیم غیرفعال شد', toggle.classList.contains('on') ? 'Setting enabled' : 'Setting disabled')); return; }
+      });
+
+      $('#new-council-btn').addEventListener('click', openCouncilModal);
+      $('#close-modal').addEventListener('click', closeCouncilModal); $('#cancel-modal').addEventListener('click', closeCouncilModal);
+      $('#council-modal').addEventListener('click', event => { if (event.target === $('#council-modal')) closeCouncilModal(); });
+      $('#council-form').addEventListener('submit', event => { event.preventDefault(); const request = $('#council-request').value.trim(); if (!request) return; closeCouncilModal(); showView(state.modalMode === 'independent' ? 'compare' : 'workspace'); showToast(current('درخواست ثبت شد؛ گردش‌کار برای شما آماده شد', 'Request captured; workflow is ready for you')); if (state.modalMode === 'team') setTimeout(runWorkflow, 300); });
+      $('#run-chat-btn').addEventListener('click', runWorkflow); $('#workspace-run-btn').addEventListener('click', runWorkflow); $('#cancel-run').addEventListener('click', stopWorkflow);
+      $('#send-message').addEventListener('click', sendMessage); $('#chat-input').addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
+      $('#clear-chat').addEventListener('click', () => { $('#chat-messages').innerHTML = ''; $('#chat-status').textContent = current('Team Mode · گفت‌وگوی جدید', 'Team Mode · new conversation'); showToast(current('گفت‌وگوی جدید آماده است', 'New conversation ready')); });
+      $('#toggle-all-agents').addEventListener('click', () => { const all = state.selectedAgents.size === AGENTS.length; state.selectedAgents = new Set(all ? [] : AGENTS.map(agent => agent.id)); renderAgentSelector(); });
+      $('#refresh-events').addEventListener('click', () => { renderEvents(); showToast(current('رویدادها به‌روزرسانی شدند', 'Events refreshed')); });
+      $('#export-report').addEventListener('click', () => { const report = `Ata AI 8 — Council report\n\nQuality: 94/100\nAgents: 8\nSources flagged: 3\nLatency: 18.4s\n\nThis report is a UI preview. Connect the backend for live model output.`; const blob = new Blob([report], { type: 'text/plain;charset=utf-8' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'ata-ai-8-council-report.txt'; link.click(); URL.revokeObjectURL(link.href); showToast(current('گزارش دانلود شد', 'Report downloaded')); });
+      $('#download-analytics').addEventListener('click', () => { const csv = 'date,runs,estimated_spend\n01,120,0.48\n05,164,0.61\n09,152,0.57\n13,220,0.82\n17,208,0.77\n21,280,1.02\n25,260,0.94\n29,322,1.18'; const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); link.download = 'ata-ai-8-analytics.csv'; link.click(); showToast(current('فایل CSV دانلود شد', 'CSV downloaded')); });
+      $('#add-provider').addEventListener('click', () => { showView('settings'); showToast(current('اتصال Provider از طریق Backend انجام می‌شود', 'Provider connections are managed by the backend')); });
+      $('#new-project').addEventListener('click', () => showToast(current('فرم پروژه جدید در نسخه بعدی اضافه می‌شود', 'New project form is coming next')));
+      $('#add-memory').addEventListener('click', () => showToast(current('حافظه فقط با اجازه شما ذخیره می‌شود', 'Memory is saved only with your approval')));
+      $('#clear-memory').addEventListener('click', () => showToast(current('مدیریت و حذف حافظه آماده است', 'Memory management is ready')));
+      $('#theme-toggle').addEventListener('click', () => setTheme(state.theme === 'dark' ? 'light' : 'dark'));
+      $('#language-toggle').addEventListener('click', () => setLanguage(state.lang === 'fa' ? 'en' : 'fa'));
+      $('#settings-language').addEventListener('click', () => setLanguage(state.lang === 'fa' ? 'en' : 'fa'));
+      $('#save-endpoint').addEventListener('click', () => { const endpoint = $('#api-endpoint').value.trim(); state.apiEndpoint = endpoint; localStorage.setItem('ata-api-endpoint', endpoint); showToast(endpoint ? current('نشانی Backend ذخیره شد', 'Backend URL saved') : current('نشانی پاک شد؛ حالت Preview فعال است', 'URL cleared; Preview mode is active')); });
+      $('#search-btn').addEventListener('click', openCommandPalette);
+      $('#notification-btn').addEventListener('click', () => showToast(current('۳ رویداد جدید در گردش‌کارها', '3 new workflow events')));
+      $('#close-agent-modal').addEventListener('click', closeAgentDialog); $('#close-agent-modal-secondary').addEventListener('click', closeAgentDialog);
+      $('#agent-dialog').addEventListener('click', event => { if (event.target === $('#agent-dialog')) closeAgentDialog(); });
+      $('#agent-use-btn').addEventListener('click', () => { closeAgentDialog(); openCouncilModal(); });
+      $('#command-input').addEventListener('input', event => renderCommands(event.target.value));
+      $('#command-input').addEventListener('keydown', event => {
+        const items = $$('#command-list .command-item');
+        if (event.key === 'ArrowDown') { event.preventDefault(); commandIndex = Math.min(commandIndex + 1, Math.max(0, items.length - 1)); updateCommandSelection(); }
+        if (event.key === 'ArrowUp') { event.preventDefault(); commandIndex = Math.max(commandIndex - 1, 0); updateCommandSelection(); }
+        if (event.key === 'Enter' && items[commandIndex]) { event.preventDefault(); executeCommand(items[commandIndex].dataset.command); }
+      });
+      $('#mobile-menu').addEventListener('click', () => { $('#sidebar').classList.add('open'); $('#sidebar-scrim').classList.add('show'); }); $('#sidebar-scrim').addEventListener('click', closeMobileNav);
+      $('#workspace-switcher').addEventListener('click', () => showToast(current('فضای شخصی فعال است', 'Personal workspace is active')));
+      document.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openCommandPalette(); return; }
+        if (event.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) { event.preventDefault(); openCommandPalette(); return; }
+        if (event.key === 'Escape') { closeMobileNav(); closeCommandPalette(); }
+      });
+
+      if ($('#api-endpoint')) $('#api-endpoint').value = state.apiEndpoint;
+      setTheme(state.theme); setLanguage(state.lang); renderAll();
+    })();
+  </script>
+</body>
+</html>
