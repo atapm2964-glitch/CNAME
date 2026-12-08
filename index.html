@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071225">
+  <meta name="theme-color" content="#101326">
   <meta name="description" content="Ata AI 8 — پلتفرم ارکستراسیون چندایجنتی برای همکاری هشت نقش تخصصی هوش مصنوعی.">
   <title>Ata AI 8 — Multi-Agent Intelligence</title>
   <style>
@@ -603,9 +603,80 @@
     .top-shortcut { margin-inline-start: 2px; color: var(--muted-2); font: 600 .55rem ui-monospace, monospace; }
     @media (max-width: 720px) { .dashboard-deep-dive { grid-template-columns: 1fr; }.health-top { grid-template-columns: 135px minmax(0,1fr); gap: 12px; }.health-gauge { width: 120px; height: 120px; }.health-gauge::after { width: 94px; height: 94px; }.health-gauge-content strong { font-size: 1.35rem; }.roster-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }.command-overlay { padding-top: 72px; }.command-footer { display: none; } }
     @media (max-width: 440px) { .health-top { grid-template-columns: 1fr; }.health-gauge { width: 130px; height: 130px; }.health-gauge::after { width: 103px; height: 103px; }.health-copy { text-align: center; }.health-kpis { text-align: start; }.latency-row { grid-template-columns: 78px minmax(0,1fr) 38px; }.roster-grid { gap: 6px; }.roster-card { padding: 8px; }.roster-quality { font-size: .56rem; }.detail-grid { grid-template-columns: 1fr; }.detail-actions { flex-direction: column-reverse; }.detail-actions .btn { width: 100%; }.top-shortcut { display: none; } }
+    /* Liquid Glass edition: translucent, calm and free-first. */
+    :root {
+      --bg: #080b18; --bg-deep: #050611; --surface: rgba(20,24,47,.58); --surface-solid: #151a31;
+      --surface-soft: rgba(255,255,255,.075); --surface-raised: rgba(255,255,255,.115);
+      --line: rgba(255,255,255,.145); --line-strong: rgba(255,255,255,.255); --ink: #f7f8ff;
+      --muted: #adb4ce; --muted-2: #7d86a4; --cyan: #82f7e7; --cyan-deep: #42d5c9;
+      --purple: #b6a7ff; --orange: #ffc684; --green: #78e6b5; --blue: #89b7ff;
+      --shadow: 0 30px 90px rgba(0,0,0,.34); --shadow-soft: 0 18px 46px rgba(0,0,0,.22);
+      --radius-xl: 31px; --radius-lg: 24px; --radius-md: 17px;
+      --transition: 220ms cubic-bezier(.22,.8,.22,1);
+    }
+    html[data-theme="light"] {
+      --bg: #eef1fb; --bg-deep: #e5eafb; --surface: rgba(255,255,255,.58); --surface-solid: #f9faff;
+      --surface-soft: rgba(255,255,255,.62); --surface-raised: rgba(255,255,255,.78);
+      --line: rgba(54,65,120,.14); --line-strong: rgba(54,65,120,.24); --ink: #171a32;
+      --muted: #636b87; --muted-2: #8b92aa; --cyan: #068d82; --cyan-deep: #26b8aa;
+      --purple: #6958e8; --orange: #b96f1c; --green: #168357; --blue: #4177d8;
+      --shadow: 0 28px 70px rgba(62,70,125,.15); --shadow-soft: 0 16px 38px rgba(62,70,125,.11);
+    }
+    body.liquid-glass-ui {
+      position: relative; isolation: isolate; background:
+        radial-gradient(ellipse 46% 40% at 92% -5%,rgba(116,113,255,.32),transparent 72%),
+        radial-gradient(ellipse 47% 44% at -5% 32%,rgba(22,222,204,.18),transparent 70%),
+        radial-gradient(ellipse 45% 42% at 78% 105%,rgba(255,115,205,.15),transparent 73%),
+        linear-gradient(145deg,var(--bg-deep),var(--bg)); background-attachment: fixed;
+    }
+    body.liquid-glass-ui::before { opacity: .16; background-image: linear-gradient(rgba(190,206,255,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(190,206,255,.065) 1px,transparent 1px); background-size: 58px 58px; mask-image: linear-gradient(to bottom,#000,transparent 78%); }
+    body.liquid-glass-ui::after { content:""; position:fixed; z-index:-1; inset:-18%; pointer-events:none; opacity:.55; filter:blur(62px) saturate(1.35); background:radial-gradient(circle at 22% 25%,rgba(0,224,205,.12) 0 7%,transparent 23%),radial-gradient(circle at 78% 19%,rgba(130,112,255,.15) 0 9%,transparent 27%),radial-gradient(circle at 57% 87%,rgba(255,110,205,.10) 0 8%,transparent 25%); animation:liquid-drift 18s ease-in-out infinite alternate; }
+    @keyframes liquid-drift { from { transform:translate3d(-2%,-1%,0) scale(1); } to { transform:translate3d(2%,2%,0) scale(1.08); } }
+    .liquid-glass-ui .sidebar,.liquid-glass-ui .topbar { background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035)); border-color:var(--line); box-shadow:0 18px 50px rgba(0,0,0,.12); backdrop-filter:blur(30px) saturate(1.55); -webkit-backdrop-filter:blur(30px) saturate(1.55); }
+    html[data-theme="light"] .liquid-glass-ui .sidebar,html[data-theme="light"] .liquid-glass-ui .topbar { background:linear-gradient(145deg,rgba(255,255,255,.70),rgba(255,255,255,.36)); }
+    .liquid-glass-ui .topbar { min-height:82px; }
+    .liquid-glass-ui .brand-mark,.liquid-glass-ui .workspace-icon,.liquid-glass-ui .metric-icon,.liquid-glass-ui .chat-orb,.liquid-glass-ui .recent-icon { border:1px solid rgba(255,255,255,.24); box-shadow:inset 0 1px rgba(255,255,255,.32),0 10px 24px rgba(0,0,0,.12); }
+    .liquid-glass-ui .brand-mark { background:linear-gradient(145deg,rgba(130,247,231,.28),rgba(182,167,255,.27)); }
+    .liquid-glass-ui .workspace-switcher,.liquid-glass-ui .nav-item,.liquid-glass-ui .top-icon-btn,.liquid-glass-ui .mobile-menu { border-radius:16px; }
+    .liquid-glass-ui .workspace-switcher:hover,.liquid-glass-ui .nav-item:hover,.liquid-glass-ui .top-icon-btn:hover { border-color:rgba(255,255,255,.25); background:rgba(255,255,255,.095); box-shadow:inset 0 1px rgba(255,255,255,.16); }
+    .liquid-glass-ui .nav-item.active { border-color:rgba(130,247,231,.34); background:linear-gradient(100deg,rgba(130,247,231,.18),rgba(182,167,255,.08)); box-shadow:inset 3px 0 var(--cyan),inset 0 1px rgba(255,255,255,.15),0 9px 24px rgba(0,0,0,.10); }
+    html[dir="ltr"] .liquid-glass-ui .nav-item.active { box-shadow:inset -3px 0 var(--cyan),inset 0 1px rgba(255,255,255,.15),0 9px 24px rgba(0,0,0,.10); }
+    .liquid-glass-ui .panel,.liquid-glass-ui .metric-card,.liquid-glass-ui .free-strip,.liquid-glass-ui .recent-item,.liquid-glass-ui .connection-card,.liquid-glass-ui .provider-card,.liquid-glass-ui .project-card,.liquid-glass-ui .analytics-card,.liquid-glass-ui .memory-card,.liquid-glass-ui .pipeline-column,.liquid-glass-ui .command-panel,.liquid-glass-ui dialog { border-color:var(--line); background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.038)); box-shadow:var(--shadow-soft),inset 0 1px rgba(255,255,255,.12); backdrop-filter:blur(24px) saturate(1.45); -webkit-backdrop-filter:blur(24px) saturate(1.45); }
+    html[data-theme="light"] .liquid-glass-ui .panel,html[data-theme="light"] .liquid-glass-ui .metric-card,html[data-theme="light"] .liquid-glass-ui .free-strip,html[data-theme="light"] .liquid-glass-ui .recent-item,html[data-theme="light"] .liquid-glass-ui .connection-card,html[data-theme="light"] .liquid-glass-ui .provider-card,html[data-theme="light"] .liquid-glass-ui .project-card,html[data-theme="light"] .liquid-glass-ui .analytics-card,html[data-theme="light"] .liquid-glass-ui .memory-card,html[data-theme="light"] .liquid-glass-ui .pipeline-column,html[data-theme="light"] .liquid-glass-ui .command-panel,html[data-theme="light"] .liquid-glass-ui dialog { background:linear-gradient(145deg,rgba(255,255,255,.70),rgba(255,255,255,.38)); }
+    .liquid-glass-ui .panel,.liquid-glass-ui .metric-card,.liquid-glass-ui .free-strip,.liquid-glass-ui .recent-item,.liquid-glass-ui .connection-card,.liquid-glass-ui .provider-card,.liquid-glass-ui .project-card,.liquid-glass-ui .analytics-card,.liquid-glass-ui .memory-card,.liquid-glass-ui .pipeline-column { position:relative; overflow:hidden; }
+    .liquid-glass-ui .panel::before,.liquid-glass-ui .metric-card::before,.liquid-glass-ui .free-strip::before,.liquid-glass-ui .recent-item::before,.liquid-glass-ui .connection-card::before,.liquid-glass-ui .provider-card::before,.liquid-glass-ui .project-card::before,.liquid-glass-ui .analytics-card::before,.liquid-glass-ui .memory-card::before,.liquid-glass-ui .pipeline-column::before { content:""; position:absolute; inset:0 0 auto; height:1px; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent); opacity:.65; }
+    .liquid-glass-ui .hero { border-color:rgba(168,231,255,.28); background:linear-gradient(120deg,rgba(33,54,99,.72),rgba(31,67,86,.38) 46%,rgba(91,56,147,.44)),radial-gradient(circle at 74% 54%,rgba(130,247,231,.23),transparent 36%); box-shadow:0 34px 100px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.30); }
+    .liquid-glass-ui .hero::after { content:""; position:absolute; inset:-35% 32% -35% -12%; pointer-events:none; transform:rotate(-15deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent); filter:blur(14px); animation:glass-sheen 9s ease-in-out infinite; }
+    @keyframes glass-sheen { 0%,34% { opacity:0; transform:translateX(-40%) rotate(-15deg); } 50% { opacity:.8; } 66%,100% { opacity:0; transform:translateX(42%) rotate(-15deg); } }
+    .liquid-glass-ui .hero-copy,.liquid-glass-ui .orbit-scene { position:relative; z-index:2; }
+    .liquid-glass-ui .supervisor-node { border-color:rgba(255,255,255,.78); box-shadow:0 0 0 10px rgba(130,247,231,.09),0 0 60px rgba(130,247,231,.34),inset 0 2px rgba(255,255,255,.82),inset 0 -12px 24px rgba(0,113,121,.18); }
+    .liquid-glass-ui .agent-node { border-color:rgba(255,255,255,.32); background:linear-gradient(145deg,rgba(62,92,139,.76),rgba(19,29,58,.78)); box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.24); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4); }
+    .liquid-glass-ui .btn { border-color:rgba(255,255,255,.30); background:linear-gradient(135deg,#a7fff1,#63e2d6 48%,#67c9ed); box-shadow:0 12px 28px rgba(64,219,205,.20),inset 0 1px rgba(255,255,255,.65); }
+    .liquid-glass-ui .btn:hover { box-shadow:0 16px 36px rgba(64,219,205,.28),inset 0 1px rgba(255,255,255,.78); }
+    .liquid-glass-ui .btn.secondary,.liquid-glass-ui .btn.ghost { color:var(--ink); border-color:rgba(255,255,255,.20); background:rgba(255,255,255,.095); box-shadow:inset 0 1px rgba(255,255,255,.20); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+    .liquid-glass-ui .btn.secondary:hover,.liquid-glass-ui .btn.ghost:hover { background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.32); }
+    .liquid-glass-ui .api-status.free { color:var(--green); border-color:rgba(120,230,181,.30); background:rgba(120,230,181,.10); box-shadow:inset 0 1px rgba(255,255,255,.17); }
+    .liquid-glass-ui .api-status.free .live-dot { background:var(--green); box-shadow:0 0 0 3px rgba(120,230,181,.13),0 0 14px var(--green); }
+    .liquid-glass-ui .pill,.liquid-glass-ui .segmented,.liquid-glass-ui .mode-card,.liquid-glass-ui .compare-agent,.liquid-glass-ui .agent-select,.liquid-glass-ui .composer-box,.liquid-glass-ui .select-field,.liquid-glass-ui .text-field { border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.065); box-shadow:inset 0 1px rgba(255,255,255,.10); }
+    .liquid-glass-ui .pill.cyan,.liquid-glass-ui .segmented button.active,.liquid-glass-ui .agent-select.selected,.liquid-glass-ui .mode-card.active,.liquid-glass-ui .compare-agent.active { background:linear-gradient(135deg,rgba(130,247,231,.19),rgba(130,247,231,.055)); border-color:rgba(130,247,231,.30); }
+    .liquid-glass-ui .free-strip { display:flex; align-items:center; gap:14px; min-height:76px; margin-top:16px; padding:14px 17px; border-color:rgba(130,247,231,.24); }
+    .free-strip-icon { display:grid; place-items:center; flex:0 0 auto; width:41px; height:41px; color:var(--cyan); border:1px solid rgba(130,247,231,.30); border-radius:15px; background:linear-gradient(145deg,rgba(130,247,231,.23),rgba(182,167,255,.16)); box-shadow:inset 0 1px rgba(255,255,255,.32),0 10px 24px rgba(0,0,0,.11); }
+    .free-strip-copy { min-width:185px; flex:1; }.free-strip-copy strong { display:block; font-size:.80rem; }.free-strip-copy p { margin:3px 0 0; font-size:.65rem; line-height:1.55; }
+    .free-feature-list { display:flex; align-items:center; justify-content:flex-end; gap:7px; flex-wrap:wrap; }
+    .free-feature-list span { display:inline-flex; align-items:center; gap:5px; padding:7px 9px; color:var(--muted); font-size:.60rem; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(255,255,255,.055); }
+    .free-feature-list .icon { width:13px; height:13px; color:var(--cyan); }.free-feature-list b { font-weight:750; }
+    .liquid-glass-ui .score-ring::after { background:var(--surface-solid); box-shadow:inset 0 1px rgba(255,255,255,.12); }
+    .liquid-glass-ui .message-bubble { background:rgba(255,255,255,.075); box-shadow:inset 0 1px rgba(255,255,255,.12); }.liquid-glass-ui .message.user .message-bubble { background:linear-gradient(135deg,rgba(182,167,255,.22),rgba(119,102,220,.09)); }
+    .liquid-glass-ui .toast { border:1px solid rgba(255,255,255,.35); box-shadow:0 20px 45px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.55); }
+    .liquid-glass-ui dialog::backdrop { background:rgba(6,8,23,.54); backdrop-filter:blur(13px) saturate(1.2); -webkit-backdrop-filter:blur(13px) saturate(1.2); }.liquid-glass-ui .command-backdrop { background:rgba(6,8,23,.52); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+    .liquid-glass-ui .system-card { border-color:rgba(130,247,231,.24); background:linear-gradient(145deg,rgba(130,247,231,.14),rgba(182,167,255,.09)); box-shadow:inset 0 1px rgba(255,255,255,.17),0 16px 30px rgba(0,0,0,.12); }.liquid-glass-ui .sidebar-user { border-color:var(--line); }.liquid-glass-ui .avatar { border:1px solid rgba(255,255,255,.40); box-shadow:inset 0 1px rgba(255,255,255,.65),0 8px 18px rgba(0,0,0,.15); }
+    .liquid-glass-ui .text-field,.liquid-glass-ui .select-field { color:var(--ink); }.liquid-glass-ui .text-field::placeholder { color:var(--muted-2); }
+    @media (max-width:720px) { .liquid-glass-ui .free-strip { align-items:flex-start; flex-wrap:wrap; }.free-strip-copy { min-width:calc(100% - 60px); }.free-feature-list { width:100%; justify-content:flex-start; padding-inline-start:55px; }.liquid-glass-ui .topbar { min-height:70px; } }
+    @media (max-width:440px) { .free-feature-list { gap:5px; padding-inline-start:0; }.free-feature-list span { flex:1; justify-content:center; padding-inline:5px; font-size:.56rem; } }
+    @media (prefers-reduced-motion:reduce) { body.liquid-glass-ui::after,.liquid-glass-ui .hero::after { animation:none; } }
   </style>
 </head>
-<body>
+<body class="liquid-glass-ui">
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
     <defs>
       <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
@@ -685,9 +756,9 @@
       <div class="sidebar-spacer"></div>
       <div class="system-card">
         <div class="system-card-head"><strong data-fa="وضعیت سیستم" data-en="System status">وضعیت سیستم</strong><span class="live-dot" aria-label="Online"></span></div>
-        <p data-fa="درگاه مدل‌ها آماده است. کلیدهای API فقط در Backend نگه‌داری می‌شوند." data-en="Model gateway is ready. API keys stay on the backend.">درگاه مدل‌ها آماده است. کلیدهای API فقط در Backend نگه‌داری می‌شوند.</p>
+        <p data-fa="حالت رایگان و آفلاین فعال است. برای مدل‌های واقعی، Backend امن را وصل کنید؛ کلیدها هرگز در اپ قرار نمی‌گیرند." data-en="Free offline mode is active. Connect a secure backend for live models; keys never enter the app.">حالت رایگان و آفلاین فعال است. برای مدل‌های واقعی، Backend امن را وصل کنید؛ کلیدها هرگز در اپ قرار نمی‌گیرند.</p>
       </div>
-      <div class="sidebar-user"><span class="avatar">ع</span><div><strong data-fa="عطا حسین‌پور" data-en="Ata Hosseinpour">عطا حسین‌پور</strong><span data-fa="حساب سازنده · Pro" data-en="Builder account · Pro">حساب سازنده · Pro</span></div><button class="top-icon-btn" type="button" aria-label="More account options"><svg class="icon"><use href="#i-more"/></svg></button></div>
+      <div class="sidebar-user"><span class="avatar">ع</span><div><strong data-fa="عطا حسین‌پور" data-en="Ata Hosseinpour">عطا حسین‌پور</strong><span data-fa="حساب سازنده · رایگان" data-en="Builder account · Free">حساب سازنده · رایگان</span></div><button class="top-icon-btn" type="button" aria-label="More account options"><svg class="icon"><use href="#i-more"/></svg></button></div>
     </aside>
 
     <main class="main-shell">
@@ -695,7 +766,7 @@
         <button class="mobile-menu" type="button" id="mobile-menu" aria-label="Open navigation"><svg class="icon"><use href="#i-menu"/></svg></button>
         <div class="breadcrumb"><span data-fa="فضای کاری" data-en="Workspace">فضای کاری</span><svg class="icon"><use href="#i-chevron"/></svg><strong id="crumb-current" data-fa="داشبورد" data-en="Dashboard">داشبورد</strong></div>
         <div class="topbar-spacer"></div>
-        <div class="api-status preview"><span class="live-dot" style="background:var(--orange);box-shadow:0 0 0 3px rgba(255,191,121,.11)"></span><span data-fa="API Gateway · پیش‌نمایش" data-en="API Gateway · preview">API Gateway · پیش‌نمایش</span></div>
+        <div class="api-status free"><span class="live-dot"></span><span data-fa="نسخه رایگان · بدون اشتراک" data-en="Free plan · no subscription">نسخه رایگان · بدون اشتراک</span></div>
         <button class="top-icon-btn search-btn" type="button" id="search-btn" aria-label="Open command center" title="Command center · Ctrl K"><svg class="icon"><use href="#i-search"/></svg><span class="top-shortcut">⌘K</span></button>
         <button class="top-icon-btn" type="button" id="notification-btn" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg></button>
         <button class="top-icon-btn" type="button" id="theme-toggle" aria-label="Toggle theme"><svg class="icon" id="theme-icon"><use href="#i-sun"/></svg></button>
@@ -713,7 +784,7 @@
               <h1 id="dashboard-title" data-fa="هشت ذهن. یک خروجی قابل اعتماد." data-en="Eight minds. One trusted output.">هشت ذهن. یک خروجی قابل اعتماد.</h1>
               <p class="subtitle" data-fa="پژوهش، کدنویسی، تحلیل و نقد در یک فضای کاری واحد؛ با امکان مشاهده، مقایسه و ارزیابی هر تصمیم در مسیر اجرا." data-en="Research, code, analysis and critique in one workspace — with every decision visible, comparable and measurable.">پژوهش، کدنویسی، تحلیل و نقد در یک فضای کاری واحد؛ با امکان مشاهده، مقایسه و ارزیابی هر تصمیم در مسیر اجرا.</p>
               <div class="hero-actions"><button class="btn" type="button" id="new-council-btn"><svg class="icon"><use href="#i-spark"/></svg><span data-fa="شروع شورای جدید" data-en="Start new council">شروع شورای جدید</span></button><button class="btn secondary" type="button" data-view-target="workspace"><svg class="icon"><use href="#i-play"/></svg><span data-fa="مشاهده گردش‌کار" data-en="View workflow">مشاهده گردش‌کار</span></button></div>
-              <div class="hero-meta"><span><i class="live-dot"></i><span data-fa="۸/۸ ایجنت آماده" data-en="8/8 agents ready">۸/۸ ایجنت آماده</span></span><span><svg class="icon" style="width:13px;height:13px"><use href="#i-shield"/></svg><span data-fa="حریم خصوصی در Backend" data-en="Backend privacy">حریم خصوصی در Backend</span></span><span class="pill orange" data-fa="داده‌های نمونه · Preview" data-en="Sample telemetry · Preview">داده‌های نمونه · Preview</span></div>
+              <div class="hero-meta"><span><i class="live-dot"></i><span data-fa="۸/۸ ایجنت آماده" data-en="8/8 agents ready">۸/۸ ایجنت آماده</span></span><span><svg class="icon" style="width:13px;height:13px"><use href="#i-shield"/></svg><span data-fa="حریم خصوصی در Backend" data-en="Backend privacy">حریم خصوصی در Backend</span></span><span class="pill cyan" data-fa="رایگان · بدون اشتراک" data-en="Free · no subscription">رایگان · بدون اشتراک</span><span class="pill orange" data-fa="داده‌های نمونه · Preview" data-en="Sample telemetry · Preview">داده‌های نمونه · Preview</span></div>
             </div>
             <div class="orbit-scene" aria-label="Eight agents connected to Ata Supervisor">
               <div class="supervisor-node"><div><svg class="icon"><use href="#i-brain"/></svg><span>Ata<br>Supervisor</span></div></div>
@@ -727,6 +798,12 @@
               <div class="agent-node green node-8"><svg class="icon"><use href="#i-quality"/></svg><span class="node-label" data-fa="کیفیت" data-en="Quality">کیفیت</span></div>
             </div>
           </div>
+
+          <section class="free-strip panel" aria-label="Free plan features">
+            <span class="free-strip-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
+            <div class="free-strip-copy"><strong data-fa="Ata AI 8 رایگان است" data-en="Ata AI 8 is free">Ata AI 8 رایگان است</strong><p data-fa="بدون paywall، بدون اشتراک اجباری؛ کنترل‌خانه، حالت آفلاین و امکانات پایه همیشه در دسترس شماست." data-en="No paywall and no required subscription; the control room, offline mode and core features stay available.">بدون paywall، بدون اشتراک اجباری؛ کنترل‌خانه، حالت آفلاین و امکانات پایه همیشه در دسترس شماست.</p></div>
+            <div class="free-feature-list"><span><svg class="icon"><use href="#i-shield"/></svg><b data-fa="حریم خصوصی" data-en="Privacy">حریم خصوصی</b></span><span><svg class="icon"><use href="#i-database"/></svg><b data-fa="حافظه قابل مدیریت" data-en="Editable memory">حافظه قابل مدیریت</b></span><span><svg class="icon"><use href="#i-globe"/></svg><b data-fa="فارسی و انگلیسی" data-en="Persian + English">فارسی و انگلیسی</b></span></div>
+          </section>
 
           <div class="metrics-grid" aria-label="Platform metrics">
             <div class="metric-card"><div class="metric-top"><span data-fa="ایجنت‌های فعال" data-en="Active agents">ایجنت‌های فعال</span><span class="metric-icon"><svg class="icon"><use href="#i-network"/></svg></span></div><div class="metric-value number">8 / 8</div><span class="metric-change" data-fa="همه آنلاین هستند" data-en="All systems online">همه آنلاین هستند</span></div>

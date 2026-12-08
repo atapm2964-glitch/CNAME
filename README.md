@@ -4,7 +4,7 @@ Ata AI 8 is a Persian-first control room for an eight-role multi-agent orchestra
 
 ## What is implemented in the web MVP
 
-- Dark glassmorphism control-room UI with responsive desktop, tablet and mobile layouts.
+- Free-first Liquid Glass control-room UI inspired by modern iOS glass surfaces, with responsive desktop, tablet and mobile layouts.
 - Persian RTL interface with a working English/LTR toggle.
 - Dashboard with Ata Supervisor, eight-agent topology, live monitor, quality score, budget and recent runs.
 - AI Chat view with Team Mode and Independent Mode controls, agent selection, composer and explicit Preview-mode messaging.
@@ -13,6 +13,8 @@ Ata AI 8 is a Persian-first control room for an eight-role multi-agent orchestra
 - Model Center with provider cards and role-to-model routing table.
 - Memory, Projects, Analytics and Settings views.
 - Theme toggle, local UI preferences, local API endpoint setting, downloadable TXT/CSV exports and accessible keyboard focus states.
+- No-paywall presentation with offline-first free mode, privacy messaging, editable memory controls and Persian/English parity.
+- Liquid Glass visual system with translucent surfaces, animated aurora, specular highlights, frosted dialogs and touch-friendly controls.
 - Upgraded observability layer with Run Health, latency-by-role telemetry, Agent Roster and per-agent structured-contract inspector.
 - Command Center with `Ctrl/⌘ + K`, searchable navigation, quick preview execution, theme/language actions and keyboard selection.
 
