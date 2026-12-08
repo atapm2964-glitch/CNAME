@@ -1,0 +1,46 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "ie.atavision.ataai8"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "ie.atavision.ataai8"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-preview"
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = ["src/main/assets"]
+        }
+    }
+}
+
+// Keep the APK self-contained and in sync with the web control room.
+// The site is dependency-free, so the Android shell can run fully offline.
+tasks.register("syncWebApp", Copy) {
+    from(rootProject.file("../index.html"))
+    into(layout.projectDirectory.dir("src/main/assets"))
+    include("index.html")
+}
+
+tasks.named("preBuild") {
+    dependsOn(tasks.named("syncWebApp"))
+}
