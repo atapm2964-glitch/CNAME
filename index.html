@@ -544,6 +544,65 @@
       .topbar { gap: 8px; }.breadcrumb { flex: 1; }.topbar-spacer { display: none; }.top-icon-btn.search-btn { display: none; }.top-avatar { width: 34px; height: 34px; }.main-content { padding-inline: 12px; }.hero { border-radius: 22px; }.hero h1 { font-size: 1.65rem; }.hero-actions .btn { width: 100%; }.hero-meta { gap: 7px; font-size: .59rem; }.orbit-scene { transform: scale(.69); bottom: -19px; }.metrics-grid { gap: 7px; }.metric-top { font-size: .6rem; }.metric-icon { width: 27px; height: 27px; }.metric-value { margin-top: 10px; font-size: 1.1rem; }.agent-row { grid-template-columns: minmax(135px, 1fr) 73px; }.agent-progress { display: none; }.status-cell { justify-content: flex-end; }.panel.pad { padding: 16px; }.panel-header { margin-bottom: 12px; }.recent-list, .provider-grid, .project-grid, .compare-summary, .chat-sidebar { grid-template-columns: 1fr; }.recent-item:last-child { display: flex; }.provider-card p { min-height: 0; }.mode-cards { grid-template-columns: 1fr; }.modal-footer { flex-direction: column-reverse; }.modal-footer .btn { width: 100%; }.chat-header { padding: 14px; }.chat-messages { padding: 17px 13px; }.message { max-width: 96%; }.composer { padding: 11px; }.response-panel { padding: 16px; }.chart { gap: 4px; padding-inline: 2px; }.chart-bar { width: 6px; }.pipeline { gap: 7px; }.pipeline-column { min-width: 0; padding: 8px; }.pipeline-card { padding: 7px; }.pipeline-card strong { font-size: .6rem; }.connection-card { padding: 17px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    /* Ata AI 8 Control Room upgrade — deeper observability, agent roster and command center. */
+    .dashboard-deep-dive { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 16px; margin-top: 16px; }
+    .health-panel, .roster-panel { min-width: 0; }
+    .health-top { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 18px; align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .health-gauge { position: relative; display: grid; place-items: center; width: 142px; height: 142px; margin: auto; border-radius: 50%; background: conic-gradient(var(--cyan) 0 94%, rgba(121,245,229,.10) 94% 100%); box-shadow: 0 0 35px rgba(121,245,229,.10); }
+    .health-gauge::after { content: ""; position: absolute; width: 113px; height: 113px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-solid); box-shadow: inset 0 0 20px rgba(0,0,0,.13); }
+    .health-gauge-content { position: relative; z-index: 1; text-align: center; }
+    .health-gauge-content strong { display: block; font-size: 1.6rem; letter-spacing: -.07em; line-height: 1; }
+    .health-gauge-content span { display: block; margin-top: 5px; color: var(--muted); font-size: .6rem; }
+    .health-copy h3 { margin-bottom: 5px; font-size: .86rem; }
+    .health-copy p { margin-bottom: 12px; font-size: .66rem; line-height: 1.65; }
+    .health-kpis { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .health-kpi { padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.025); }
+    .health-kpi span { display: block; color: var(--muted-2); font-size: .58rem; }
+    .health-kpi strong { display: block; margin-top: 4px; color: var(--ink); font-size: .78rem; }
+    .latency-block { padding-top: 16px; }
+    .latency-block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .latency-block-head strong { font-size: .7rem; }.latency-block-head span { color: var(--muted-2); font-size: .59rem; }
+    .latency-list { display: grid; gap: 9px; }
+    .latency-row { display: grid; grid-template-columns: 90px minmax(0,1fr) 41px; align-items: center; gap: 9px; }
+    .latency-row > span:first-child { color: var(--muted); font-size: .61rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .latency-row > span:last-child { color: var(--muted-2); font-size: .59rem; text-align: end; direction: ltr; }
+    .latency-bar { height: 6px; overflow: hidden; border-radius: 99px; background: rgba(148,171,208,.12); }
+    .latency-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--cyan)); }
+    .roster-panel .panel-header { margin-bottom: 12px; }
+    .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .roster-card { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px; color: var(--ink); text-align: start; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.025); transition: transform var(--transition), border var(--transition), background var(--transition); }
+    button.roster-card { width: 100%; }
+    .roster-card:hover { transform: translateY(-2px); border-color: rgba(121,245,229,.28); background: rgba(121,245,229,.045); }
+    .roster-card .agent-icon { width: 29px; height: 29px; border-radius: 9px; }
+    .roster-card-copy { min-width: 0; flex: 1; }
+    .roster-card-copy strong { display: block; overflow: hidden; font-size: .64rem; white-space: nowrap; text-overflow: ellipsis; }
+    .roster-card-copy small { display: block; margin-top: 2px; overflow: hidden; color: var(--muted-2); font-size: .56rem; white-space: nowrap; text-overflow: ellipsis; }
+    .roster-quality { align-self: flex-start; color: var(--green); font-size: .6rem; font-weight: 800; direction: ltr; }
+    .roster-status { position: absolute; inset-inline-start: 10px; bottom: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--muted-2); }
+    .roster-status.working { background: var(--cyan); box-shadow: 0 0 9px var(--cyan); }.roster-status.review { background: var(--orange); }.roster-status.queued { background: var(--purple); }.roster-status.ready, .roster-status.completed { background: var(--green); }
+    .roster-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .roster-footer span { color: var(--muted-2); font-size: .59rem; }
+    .roster-footer .section-link { padding: 0; }
+    .command-overlay { position: fixed; z-index: 180; inset: 0; display: grid; place-items: start center; padding: min(13vh, 110px) 16px 30px; background: rgba(2, 7, 17, .68); backdrop-filter: blur(11px); -webkit-backdrop-filter: blur(11px); }
+    .command-overlay[hidden] { display: none; }
+    .command-backdrop { position: absolute; inset: 0; }
+    .command-panel { position: relative; width: min(650px, 100%); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 21px; background: var(--surface-solid); box-shadow: 0 35px 120px rgba(0,0,0,.46); }
+    .command-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .command-head .icon { color: var(--cyan); }.command-head input { flex: 1; min-width: 0; color: var(--ink); border: 0; outline: 0; background: transparent; font-size: .82rem; }.command-head input::placeholder { color: var(--muted-2); }
+    .command-escape { padding: 3px 6px; color: var(--muted-2); font-size: .59rem; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.03); }
+    .command-list { max-height: min(390px, 52vh); overflow: auto; padding: 8px; }
+    .command-group-label { padding: 8px 10px 5px; color: var(--muted-2); font-size: .58rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .command-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; color: var(--muted); text-align: start; border: 1px solid transparent; border-radius: 11px; background: transparent; }.command-item:hover, .command-item.active { color: var(--ink); border-color: rgba(121,245,229,.18); background: rgba(121,245,229,.08); }
+    .command-item .command-icon { display: grid; place-items: center; width: 28px; height: 28px; color: var(--cyan); border-radius: 8px; background: rgba(121,245,229,.09); }.command-item-copy { min-width: 0; flex: 1; }.command-item-copy strong { display: block; font-size: .7rem; }.command-item-copy small { display: block; margin-top: 2px; color: var(--muted-2); font-size: .59rem; }.command-key { color: var(--muted-2); font-size: .58rem; direction: ltr; }
+    .command-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 15px; color: var(--muted-2); font-size: .59rem; border-top: 1px solid var(--line); }
+    .command-footer span { display: inline-flex; align-items: center; gap: 5px; }.command-footer kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.03); }
+    .detail-dialog { width: min(530px, calc(100vw - 28px)); }
+    .detail-header { display: flex; align-items: center; gap: 11px; }.detail-header .agent-icon { width: 43px; height: 43px; border-radius: 14px; }.detail-header strong { display: block; font-size: .88rem; }.detail-header small { display: block; margin-top: 3px; color: var(--muted-2); font-size: .62rem; }
+    .detail-status { margin-inline-start: auto; }.detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 18px 0; }.detail-kpi { padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); }.detail-kpi span { display: block; color: var(--muted-2); font-size: .59rem; }.detail-kpi strong { display: block; margin-top: 4px; font-size: .78rem; }.detail-contract { padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(0,0,0,.15); }.detail-contract-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }.detail-contract-head strong { font-size: .67rem; }.detail-contract-head span { color: var(--green); font-size: .59rem; }.detail-contract pre { margin: 0; color: var(--cyan); font: 600 .61rem/1.75 ui-monospace,SFMono-Regular,Menlo,monospace; white-space: pre-wrap; }.detail-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px 20px; border-top: 1px solid var(--line); }
+    .search-btn { width: auto; min-width: 36px; padding-inline: 8px; display: inline-flex; gap: 3px; }
+    .top-shortcut { margin-inline-start: 2px; color: var(--muted-2); font: 600 .55rem ui-monospace, monospace; }
+    @media (max-width: 720px) { .dashboard-deep-dive { grid-template-columns: 1fr; }.health-top { grid-template-columns: 135px minmax(0,1fr); gap: 12px; }.health-gauge { width: 120px; height: 120px; }.health-gauge::after { width: 94px; height: 94px; }.health-gauge-content strong { font-size: 1.35rem; }.roster-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }.command-overlay { padding-top: 72px; }.command-footer { display: none; } }
+    @media (max-width: 440px) { .health-top { grid-template-columns: 1fr; }.health-gauge { width: 130px; height: 130px; }.health-gauge::after { width: 103px; height: 103px; }.health-copy { text-align: center; }.health-kpis { text-align: start; }.latency-row { grid-template-columns: 78px minmax(0,1fr) 38px; }.roster-grid { gap: 6px; }.roster-card { padding: 8px; }.roster-quality { font-size: .56rem; }.detail-grid { grid-template-columns: 1fr; }.detail-actions { flex-direction: column-reverse; }.detail-actions .btn { width: 100%; }.top-shortcut { display: none; } }
   </style>
 </head>
 <body>
@@ -637,7 +696,7 @@
         <div class="breadcrumb"><span data-fa="فضای کاری" data-en="Workspace">فضای کاری</span><svg class="icon"><use href="#i-chevron"/></svg><strong id="crumb-current" data-fa="داشبورد" data-en="Dashboard">داشبورد</strong></div>
         <div class="topbar-spacer"></div>
         <div class="api-status preview"><span class="live-dot" style="background:var(--orange);box-shadow:0 0 0 3px rgba(255,191,121,.11)"></span><span data-fa="API Gateway · پیش‌نمایش" data-en="API Gateway · preview">API Gateway · پیش‌نمایش</span></div>
-        <button class="top-icon-btn search-btn" type="button" id="search-btn" aria-label="Search"><svg class="icon"><use href="#i-search"/></svg></button>
+        <button class="top-icon-btn search-btn" type="button" id="search-btn" aria-label="Open command center" title="Command center · Ctrl K"><svg class="icon"><use href="#i-search"/></svg><span class="top-shortcut">⌘K</span></button>
         <button class="top-icon-btn" type="button" id="notification-btn" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg></button>
         <button class="top-icon-btn" type="button" id="theme-toggle" aria-label="Toggle theme"><svg class="icon" id="theme-icon"><use href="#i-sun"/></svg></button>
         <button class="top-icon-btn language-toggle" type="button" id="language-toggle" aria-label="Switch language">EN</button>
@@ -690,6 +749,15 @@
               <section class="panel pad"><div class="panel-header"><div><h2 data-fa="بودجه این ماه" data-en="Monthly budget">بودجه این ماه</h2><p data-fa="مصرف API قابل کنترل" data-en="Controlled API spend">مصرف API قابل کنترل</p></div><svg class="icon" style="color:var(--orange)"><use href="#i-wallet"/></svg></div><div class="metric-value number" style="font-size:1.35rem">$12.48 <small style="color:var(--muted);font-size:.65rem;font-weight:500">/ $50.00</small></div><div class="progress" style="margin-top:13px"><span style="width:25%"></span></div><p style="margin:7px 0 0;font-size:.62rem" data-fa="۷۵٪ از سقف هزینه باقی مانده است" data-en="75% of the limit remains">۷۵٪ از سقف هزینه باقی مانده است</p></section>
             </aside>
             <section class="panel pad recent-panel"><div class="section-head"><div><h2 data-fa="گفتگوهای اخیر" data-en="Recent conversations">گفتگوهای اخیر</h2><p data-fa="پروژه‌هایی که اخیراً دنبال کرده‌اید" data-en="Projects you recently followed">پروژه‌هایی که اخیراً دنبال کرده‌اید</p></div><button class="section-link" type="button" data-view-target="chat"><span data-fa="مشاهده همه" data-en="View all">مشاهده همه</span><svg class="icon"><use href="#i-arrow"/></svg></button></div><div class="recent-list"><button class="recent-item" type="button" data-view-target="compare"><span class="recent-icon"><svg class="icon"><use href="#i-search"/></svg></span><span style="min-width:0;text-align:start"><strong data-fa="تحلیل بازار انرژی پاک" data-en="Clean energy market analysis">تحلیل بازار انرژی پاک</strong><p data-fa="پژوهش + تحلیل + منتقد" data-en="Research + analysis + critic">پژوهش + تحلیل + منتقد</p><small data-fa="۱۲ دقیقه قبل · امتیاز ۹۴" data-en="12 min ago · score 94">۱۲ دقیقه قبل · امتیاز ۹۴</small></span></button><button class="recent-item" type="button" data-view-target="workspace"><span class="recent-icon" style="color:var(--purple);background:rgba(170,155,255,.1)"><svg class="icon"><use href="#i-code"/></svg></span><span style="min-width:0;text-align:start"><strong data-fa="ساخت API احراز هویت" data-en="Build an auth API">ساخت API احراز هویت</strong><p data-fa="کدنویس + استدلال + کیفیت" data-en="Coding + reasoning + quality">کدنویس + استدلال + کیفیت</p><small data-fa="امروز · در حال اجرا" data-en="Today · running">امروز · در حال اجرا</small></span></button><button class="recent-item" type="button" data-view-target="chat"><span class="recent-icon" style="color:var(--orange);background:rgba(255,191,121,.1)"><svg class="icon"><use href="#i-pen"/></svg></span><span style="min-width:0;text-align:start"><strong data-fa="گزارش محصول Ata AI 8" data-en="Ata AI 8 product brief">گزارش محصول Ata AI 8</strong><p data-fa="نویسنده + طراح + منتقد" data-en="Writer + designer + critic">نویسنده + طراح + منتقد</p><small data-fa="دیروز · تکمیل شده" data-en="Yesterday · completed">دیروز · تکمیل شده</small></span></button></div></section>
+          </div>
+
+          <div class="dashboard-deep-dive">
+            <section class="panel pad health-panel">
+              <div class="panel-header"><div><h2 data-fa="سلامت اجرای سیستم" data-en="Run health">سلامت اجرای سیستم</h2><p data-fa="ترکیب کیفیت، سرعت و پایداری Providerها" data-en="Quality, latency and provider resilience">ترکیب کیفیت، سرعت و پایداری Providerها</p></div><span class="pill green"><i class="live-dot" style="width:5px;height:5px;box-shadow:none"></i><span data-fa="پایدار" data-en="Stable">پایدار</span></span></div>
+              <div class="health-top"><div class="health-gauge"><div class="health-gauge-content"><strong>94</strong><span data-fa="امتیاز سلامت" data-en="health score">امتیاز سلامت</span></div></div><div class="health-copy"><h3 data-fa="سیستم برای یک شورای جدید آماده است" data-en="System is ready for a new council">سیستم برای یک شورای جدید آماده است</h3><p data-fa="هیچ Providerای در پنجره‌ی فعلی خطای بحرانی ندارد. سه هشدار منبعی برای بررسی انسانی باقی مانده است." data-en="No provider has a critical error in the current window. Three source warnings remain for human review.">هیچ Providerای در پنجره‌ی فعلی خطای بحرانی ندارد. سه هشدار منبعی برای بررسی انسانی باقی مانده است.</p><div class="health-kpis"><div class="health-kpi"><span data-fa="پایداری" data-en="Uptime">پایداری</span><strong>99.2%</strong></div><div class="health-kpi"><span data-fa="خطای Provider" data-en="Provider errors">خطای Provider</span><strong style="color:var(--green)">0.8%</strong></div><div class="health-kpi"><span data-fa="منابع علامت‌دار" data-en="Flagged sources">منابع علامت‌دار</span><strong style="color:var(--orange)">3</strong></div><div class="health-kpi"><span data-fa="چرخه متوسط" data-en="Avg. rounds">چرخه متوسط</span><strong>2.1</strong></div></div></div></div>
+              <div class="latency-block"><div class="latency-block-head"><strong data-fa="توزیع زمان پاسخ بر اساس نقش" data-en="Latency by role">توزیع زمان پاسخ بر اساس نقش</strong><span data-fa="هدف · زیر ۳ ثانیه" data-en="Target · under 3s">هدف · زیر ۳ ثانیه</span></div><div class="latency-list"><div class="latency-row"><span data-fa="پژوهشگر" data-en="Researcher">پژوهشگر</span><span class="latency-bar"><span style="width:42%"></span></span><span>1.2s</span></div><div class="latency-row"><span data-fa="تحلیلگر" data-en="Analyst">تحلیلگر</span><span class="latency-bar"><span style="width:55%"></span></span><span>1.7s</span></div><div class="latency-row"><span data-fa="کدنویس" data-en="Coder">کدنویس</span><span class="latency-bar"><span style="width:76%"></span></span><span>2.8s</span></div><div class="latency-row"><span data-fa="منتقد" data-en="Critic">منتقد</span><span class="latency-bar"><span style="width:84%"></span></span><span>3.1s</span></div></div></div>
+            </section>
+            <section class="panel pad roster-panel"><div class="panel-header"><div><h2 data-fa="رُستر ایجنت‌ها" data-en="Agent roster">رُستر ایجنت‌ها</h2><p data-fa="هشت نقش، هشت قرارداد، یک استاندارد خروجی" data-en="Eight roles, eight contracts, one output standard">هشت نقش، هشت قرارداد، یک استاندارد خروجی</p></div><button class="section-link" type="button" data-view-target="models"><span data-fa="مسیریابی مدل" data-en="Model routing">مسیریابی مدل</span><svg class="icon"><use href="#i-arrow"/></svg></button></div><div class="roster-grid" id="agent-roster"></div><div class="roster-footer"><span data-fa="روی هر نقش برای بررسی قرارداد خروجی کلیک کنید" data-en="Select a role to inspect its output contract">روی هر نقش برای بررسی قرارداد خروجی کلیک کنید</span><button class="section-link" type="button" data-view-target="workspace"><span data-fa="باز کردن کنترل‌خانه" data-en="Open control room">باز کردن کنترل‌خانه</span><svg class="icon"><use href="#i-arrow"/></svg></button></div></section>
           </div>
         </section>
 
@@ -755,6 +823,21 @@
     <div class="modal-header"><div><h2 id="modal-title" data-fa="شورای هوش مصنوعی جدید" data-en="New AI council">شورای هوش مصنوعی جدید</h2><p data-fa="یک درخواست را به تیم تخصصی بسپارید." data-en="Send one request to your specialist team.">یک درخواست را به تیم تخصصی بسپارید.</p></div><button class="close-modal" type="button" id="close-modal" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <form id="council-form"><div class="modal-body"><div class="field-group"><label class="field-label" for="council-request" data-fa="درخواست شما" data-en="Your request">درخواست شما</label><textarea class="text-field" id="council-request" rows="4" required data-placeholder-fa="مثلاً: یک معماری امن برای اپلیکیشن آموزشی طراحی کن..." data-placeholder-en="Example: design a secure architecture for a learning app..." placeholder="مثلاً: یک معماری امن برای اپلیکیشن آموزشی طراحی کن..."></textarea></div><div class="field-group"><span class="field-label" data-fa="حالت همکاری" data-en="Collaboration mode">حالت همکاری</span><div class="mode-cards"><button class="mode-card active" type="button" data-modal-mode="team"><strong data-fa="Team Mode · گروهی" data-en="Team Mode · collaborative">Team Mode · گروهی</strong><small data-fa="ایجنت‌ها خروجی همدیگر را بررسی می‌کنند و Supervisor جمع‌بندی می‌کند." data-en="Agents review one another and the Supervisor synthesizes the result.">ایجنت‌ها خروجی همدیگر را بررسی می‌کنند و Supervisor جمع‌بندی می‌کند.</small></button><button class="mode-card" type="button" data-modal-mode="independent"><strong data-fa="Independent · مستقل" data-en="Independent · separate">Independent · مستقل</strong><small data-fa="هشت پاسخ جدا برای مقایسه مستقیم." data-en="Eight separate responses for direct comparison.">هشت پاسخ جدا برای مقایسه مستقیم.</small></button></div></div></div><div class="modal-footer"><button class="btn ghost" type="button" id="cancel-modal" data-fa="انصراف" data-en="Cancel">انصراف</button><button class="btn" type="submit"><svg class="icon"><use href="#i-play"/></svg><span data-fa="ساخت گردش‌کار" data-en="Build workflow">ساخت گردش‌کار</span></button></div></form>
   </dialog>
+
+  <dialog id="agent-dialog" class="detail-dialog" aria-labelledby="agent-dialog-title">
+    <div class="modal-header"><div id="agent-detail-content"></div><button class="close-modal" type="button" id="close-agent-modal" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body" id="agent-detail-body"></div>
+    <div class="detail-actions"><button class="btn ghost" type="button" id="close-agent-modal-secondary" data-fa="بستن" data-en="Close">بستن</button><button class="btn" type="button" id="agent-use-btn"><svg class="icon"><use href="#i-spark"/></svg><span data-fa="استفاده در شورای جدید" data-en="Use in new council">استفاده در شورای جدید</span></button></div>
+  </dialog>
+
+  <div class="command-overlay" id="command-overlay" hidden>
+    <div class="command-backdrop" data-close-command></div>
+    <section class="command-panel" role="dialog" aria-modal="true" aria-labelledby="command-title">
+      <div class="command-head"><svg class="icon"><use href="#i-search"/></svg><label id="command-title" class="sr-only" for="command-input" data-fa="مرکز فرمان" data-en="Command center">مرکز فرمان</label><input id="command-input" type="search" autocomplete="off" data-placeholder-fa="جست‌وجوی صفحه، ایجنت یا فرمان..." data-placeholder-en="Search a page, agent or command..." placeholder="جست‌وجوی صفحه، ایجنت یا فرمان..."><span class="command-escape">Esc</span></div>
+      <div class="command-list" id="command-list"></div>
+      <div class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd><span data-fa="انتخاب" data-en="Select">انتخاب</span></span><span><kbd>Enter</kbd><span data-fa="اجرا" data-en="Run">اجرا</span></span></div>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -796,6 +879,20 @@
       const current = (fa, en) => state.lang === 'fa' ? fa : en;
       const escapeHtml = value => String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
 
+      const COMMAND_DEFS = [
+        { id: 'dashboard', type: 'navigate', icon: 'i-grid', fa: 'باز کردن داشبورد', en: 'Open dashboard', hintFa: 'نمای کلی سیستم', hintEn: 'System overview' },
+        { id: 'chat', type: 'navigate', icon: 'i-chat', fa: 'رفتن به AI Chat', en: 'Go to AI Chat', hintFa: 'گفت‌وگو با تیم', hintEn: 'Talk to the team' },
+        { id: 'workspace', type: 'navigate', icon: 'i-network', fa: 'باز کردن کنترل‌خانه', en: 'Open control room', hintFa: 'Live Agent Monitor', hintEn: 'Live Agent Monitor' },
+        { id: 'compare', type: 'navigate', icon: 'i-compare', fa: 'مقایسه پاسخ‌ها', en: 'Compare responses', hintFa: 'ارزیابی هشت خروجی', hintEn: 'Evaluate eight outputs' },
+        { id: 'models', type: 'navigate', icon: 'i-cpu', fa: 'مرکز مدل‌ها', en: 'Model center', hintFa: 'Provider و مسیریابی نقش‌ها', hintEn: 'Providers and role routing' },
+        { id: 'new-council', type: 'action', icon: 'i-spark', fa: 'شروع شورای جدید', en: 'Start new council', hintFa: 'ساخت یک گردش‌کار', hintEn: 'Build a workflow' },
+        { id: 'run-preview', type: 'action', icon: 'i-play', fa: 'اجرای Preview', en: 'Run preview', hintFa: 'به‌روزرسانی محلی وضعیت ایجنت‌ها', hintEn: 'Update local agent states' },
+        { id: 'toggle-theme', type: 'action', icon: 'i-moon', fa: 'تغییر تم', en: 'Toggle theme', hintFa: 'تیره / روشن', hintEn: 'Dark / light' },
+        { id: 'toggle-language', type: 'action', icon: 'i-globe', fa: 'تغییر زبان رابط', en: 'Switch interface language', hintFa: 'فارسی / English', hintEn: 'Persian / English' }
+      ];
+      let commandIndex = 0;
+      let activeAgentId = null;
+
       function setLanguage(lang) {
         state.lang = lang;
         localStorage.setItem('ata-ai-lang', lang);
@@ -818,6 +915,66 @@
         document.documentElement.dataset.theme = theme;
         $('#theme-icon').innerHTML = `<use href="#${theme === 'dark' ? 'i-sun' : 'i-moon'}"></use>`;
         $$('[data-theme-choice]').forEach(button => button.classList.toggle('active', button.dataset.themeChoice === theme));
+      }
+
+      function renderCommands(query = '') {
+        const target = $('#command-list');
+        if (!target) return;
+        const needle = query.trim().toLocaleLowerCase();
+        const matches = COMMAND_DEFS.filter(command => !needle || [command.fa, command.en, command.hintFa, command.hintEn].join(' ').toLocaleLowerCase().includes(needle));
+        commandIndex = 0;
+        target.innerHTML = matches.length ? `<div class="command-group-label">${escapeHtml(current('دسترسی سریع', 'Quick access'))}</div>${matches.map((command, index) => `<button class="command-item ${index === 0 ? 'active' : ''}" type="button" data-command="${command.id}"><span class="command-icon">${icon(command.icon)}</span><span class="command-item-copy"><strong>${escapeHtml(current(command.fa, command.en))}</strong><small>${escapeHtml(current(command.hintFa, command.hintEn))}</small></span>${index === 0 ? '<span class="command-key">↵</span>' : ''}</button>`).join('')}` : `<div class="empty" style="padding:32px 15px"><svg class="icon" style="width:28px;height:28px;color:var(--muted-2)"><use href="#i-search"/></svg><p style="margin:8px 0 0;font-size:.7rem">${escapeHtml(current('فرمانی پیدا نشد', 'No command found'))}</p></div>`;
+      }
+
+      function openCommandPalette() {
+        const overlay = $('#command-overlay');
+        if (!overlay) return;
+        overlay.hidden = false;
+        renderCommands('');
+        const input = $('#command-input');
+        input.value = '';
+        input.focus();
+      }
+
+      function closeCommandPalette() {
+        const overlay = $('#command-overlay');
+        if (overlay) overlay.hidden = true;
+      }
+
+      function executeCommand(id) {
+        closeCommandPalette();
+        if (VIEW_META[id]) { showView(id); return; }
+        if (id === 'new-council') { openCouncilModal(); return; }
+        if (id === 'run-preview') { showView('workspace'); setTimeout(runWorkflow, 120); return; }
+        if (id === 'toggle-theme') { setTheme(state.theme === 'dark' ? 'light' : 'dark'); showToast(current('تم تغییر کرد', 'Theme changed')); return; }
+        if (id === 'toggle-language') { setLanguage(state.lang === 'fa' ? 'en' : 'fa'); openCommandPalette(); return; }
+      }
+
+      function updateCommandSelection() {
+        const items = $$('#command-list .command-item');
+        items.forEach((item, index) => item.classList.toggle('active', index === commandIndex));
+        items[commandIndex]?.scrollIntoView({ block: 'nearest' });
+      }
+
+      function openAgentDialog(agentId) {
+        const agent = AGENTS.find(item => item.id === agentId);
+        if (!agent) return;
+        activeAgentId = agentId;
+        $('#agent-detail-content').innerHTML = `<div class="detail-header"><span class="agent-icon" style="--agent-color:var(--${agent.color});--agent-tint:rgba(${agent.color === 'cyan' ? '121,245,229' : agent.color === 'purple' ? '170,155,255' : agent.color === 'orange' ? '255,191,121' : '98,220,170'},.10)">${icon(agent.icon)}</span><div><strong id="agent-dialog-title">${escapeHtml(agent[state.lang])}</strong><small>${escapeHtml(current(agent.roleFa, agent.roleEn))} · ${escapeHtml(agent.model)}</small></div><span class="pill ${agent.status === 'working' ? 'cyan' : agent.status === 'review' ? 'orange' : 'green'} detail-status"><i class="status-dot" style="display:inline-block;width:5px;height:5px;margin-inline-end:4px;background:currentColor;border-radius:50%"></i>${escapeHtml(statusLabel(agent.status))}</span></div>`;
+        $('#agent-detail-body').innerHTML = `<div class="detail-grid"><div class="detail-kpi"><span data-fa="زمان پاسخ" data-en="Latency">${current('زمان پاسخ', 'Latency')}</span><strong>${escapeHtml(agent.latency)}</strong></div><div class="detail-kpi"><span data-fa="کیفیت خروجی" data-en="Quality">${current('کیفیت خروجی', 'Quality')}</span><strong style="color:var(--green)">${agent.quality}/100</strong></div><div class="detail-kpi"><span data-fa="بودجه توکن" data-en="Token budget">${current('بودجه توکن', 'Token budget')}</span><strong>${escapeHtml(agent.budget)}</strong></div></div><div class="detail-contract"><div class="detail-contract-head"><strong>${escapeHtml(current('قرارداد خروجی ساختاریافته', 'Structured output contract'))}</strong><span>${escapeHtml(current('قابل ارزیابی', 'Evaluable'))}</span></div><pre>{
+  "agent_id": "${agent.id}",
+  "status": "${agent.status === 'ready' ? 'ready' : 'working'}",
+  "confidence": 0.91,
+  "warnings": []
+}</pre></div>`;
+        const dialog = $('#agent-dialog');
+        if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+      }
+
+      function closeAgentDialog() {
+        const dialog = $('#agent-dialog');
+        if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
+        activeAgentId = null;
       }
 
       function showView(view) {
@@ -853,6 +1010,12 @@
             <span class="agent-progress"><span class="progress"><span style="width:${agent.progress}%"></span></span><span class="progress-label">${agent.progress}%</span></span>
             <span class="status-cell ${agent.status}"><i class="status-dot"></i>${escapeHtml(statusLabel(agent.status))}</span>
           </button>`).join('');
+      }
+
+      function renderRoster() {
+        const target = $('#agent-roster');
+        if (!target) return;
+        target.innerHTML = AGENTS.map(agent => `<button class="roster-card" type="button" data-agent-detail="${agent.id}" aria-label="${escapeHtml(agent[state.lang])}"><span class="agent-icon" style="--agent-color:var(--${agent.color});--agent-tint:rgba(${agent.color === 'cyan' ? '121,245,229' : agent.color === 'purple' ? '170,155,255' : agent.color === 'orange' ? '255,191,121' : '98,220,170'},.10)">${icon(agent.icon)}</span><span class="roster-card-copy"><strong>${escapeHtml(agent[state.lang].replace(' Agent', ''))}</strong><small>${escapeHtml(agent.model)}</small></span><span class="roster-quality">${agent.quality}</span><i class="roster-status ${agent.status}"></i></button>`).join('');
       }
 
       function renderWorkflowSteps() {
@@ -942,7 +1105,7 @@
       }
 
       function renderAll() {
-        renderMonitor(); renderWorkflowSteps(); renderAgentSelector(); renderPipeline(); renderEvents(); renderCompareList(); renderRoutingRows();
+        renderMonitor(); renderRoster(); renderWorkflowSteps(); renderAgentSelector(); renderPipeline(); renderEvents(); renderCompareList(); renderRoutingRows();
       }
 
       function updateRunProgress() {
@@ -1042,7 +1205,10 @@
         const theme = event.target.closest('[data-theme-choice]');
         if (theme) { setTheme(theme.dataset.themeChoice); return; }
         const agentDetail = event.target.closest('[data-agent-detail]');
-        if (agentDetail) { const agent = AGENTS.find(item => item.id === agentDetail.dataset.agentDetail); showToast(current(`${agent.fa}: ${agent.roleFa} · ${agent.model}`, `${agent.en}: ${agent.roleEn} · ${agent.model}`)); return; }
+        if (agentDetail) { openAgentDialog(agentDetail.dataset.agentDetail); return; }
+        const command = event.target.closest('[data-command]');
+        if (command) { executeCommand(command.dataset.command); return; }
+        if (event.target.closest('[data-close-command]')) { closeCommandPalette(); return; }
         const provider = event.target.closest('.connect-btn');
         if (provider) { showView('settings'); showToast(current('برای اتصال امن، نشانی Backend را تنظیم کنید؛ کلیدها در مرورگر وارد نمی‌شوند.', 'Set the backend URL for a secure connection; keys never enter the browser.')); return; }
         const toggle = event.target.closest('.switch');
@@ -1068,11 +1234,25 @@
       $('#language-toggle').addEventListener('click', () => setLanguage(state.lang === 'fa' ? 'en' : 'fa'));
       $('#settings-language').addEventListener('click', () => setLanguage(state.lang === 'fa' ? 'en' : 'fa'));
       $('#save-endpoint').addEventListener('click', () => { const endpoint = $('#api-endpoint').value.trim(); state.apiEndpoint = endpoint; localStorage.setItem('ata-api-endpoint', endpoint); showToast(endpoint ? current('نشانی Backend ذخیره شد', 'Backend URL saved') : current('نشانی پاک شد؛ حالت Preview فعال است', 'URL cleared; Preview mode is active')); });
-      $('#search-btn').addEventListener('click', () => { showView('chat'); $('#chat-input').focus(); });
+      $('#search-btn').addEventListener('click', openCommandPalette);
       $('#notification-btn').addEventListener('click', () => showToast(current('۳ رویداد جدید در گردش‌کارها', '3 new workflow events')));
+      $('#close-agent-modal').addEventListener('click', closeAgentDialog); $('#close-agent-modal-secondary').addEventListener('click', closeAgentDialog);
+      $('#agent-dialog').addEventListener('click', event => { if (event.target === $('#agent-dialog')) closeAgentDialog(); });
+      $('#agent-use-btn').addEventListener('click', () => { closeAgentDialog(); openCouncilModal(); });
+      $('#command-input').addEventListener('input', event => renderCommands(event.target.value));
+      $('#command-input').addEventListener('keydown', event => {
+        const items = $$('#command-list .command-item');
+        if (event.key === 'ArrowDown') { event.preventDefault(); commandIndex = Math.min(commandIndex + 1, Math.max(0, items.length - 1)); updateCommandSelection(); }
+        if (event.key === 'ArrowUp') { event.preventDefault(); commandIndex = Math.max(commandIndex - 1, 0); updateCommandSelection(); }
+        if (event.key === 'Enter' && items[commandIndex]) { event.preventDefault(); executeCommand(items[commandIndex].dataset.command); }
+      });
       $('#mobile-menu').addEventListener('click', () => { $('#sidebar').classList.add('open'); $('#sidebar-scrim').classList.add('show'); }); $('#sidebar-scrim').addEventListener('click', closeMobileNav);
       $('#workspace-switcher').addEventListener('click', () => showToast(current('فضای شخصی فعال است', 'Personal workspace is active')));
-      document.addEventListener('keydown', event => { if (event.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) { event.preventDefault(); showView('chat'); $('#chat-input').focus(); } if (event.key === 'Escape') closeMobileNav(); });
+      document.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openCommandPalette(); return; }
+        if (event.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) { event.preventDefault(); openCommandPalette(); return; }
+        if (event.key === 'Escape') { closeMobileNav(); closeCommandPalette(); }
+      });
 
       if ($('#api-endpoint')) $('#api-endpoint').value = state.apiEndpoint;
       setTheme(state.theme); setLanguage(state.lang); renderAll();

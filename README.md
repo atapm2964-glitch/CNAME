@@ -13,6 +13,8 @@ Ata AI 8 is a Persian-first control room for an eight-role multi-agent orchestra
 - Model Center with provider cards and role-to-model routing table.
 - Memory, Projects, Analytics and Settings views.
 - Theme toggle, local UI preferences, local API endpoint setting, downloadable TXT/CSV exports and accessible keyboard focus states.
+- Upgraded observability layer with Run Health, latency-by-role telemetry, Agent Roster and per-agent structured-contract inspector.
+- Command Center with `Ctrl/⌘ + K`, searchable navigation, quick preview execution, theme/language actions and keyboard selection.
 
 ## Run locally
 
