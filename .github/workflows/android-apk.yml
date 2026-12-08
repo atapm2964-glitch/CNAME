@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - "arena/**"
+    paths:
+      - "index.html"
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+      - "README.md"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ata-ai-8-apk-${{ github.ref }}
@@ -50,6 +55,22 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Attach APK to the current branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk AtaAI8-preview.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AtaAI8-preview.apk
+          if git diff --cached --quiet; then
+            echo "Preview APK is already attached to this commit."
+          else
+            git commit -m "chore: attach Ata AI 8 preview APK [skip ci]"
+            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
